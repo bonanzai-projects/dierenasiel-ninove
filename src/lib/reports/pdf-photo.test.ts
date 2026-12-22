@@ -27,7 +27,7 @@ describe("fetchPdfPhoto", () => {
     const ophalen = vi.fn().mockResolvedValue(antwoord(await png(4000, 3000)));
     const url = await fetchPdfPhoto("https://blob.example/groot.png", { ophalen });
 
-    expect(ophalen).toHaveBeenCalledWith("https://blob.example/groot.png");
+    expect(ophalen).toHaveBeenCalledWith("https://blob.example/groot.png", expect.objectContaining({ redirect: "error" }));
     expect(url).toMatch(/^data:image\/jpeg;base64,/);
     const m = await afmetingen(url!);
     expect(m.format).toBe("jpeg");
@@ -63,4 +63,10 @@ describe("fetchPdfPhoto", () => {
     const ophalen = vi.fn().mockRejectedValue(new Error("offline"));
     expect(await fetchPdfPhoto("https://blob.example/f.jpg", { ophalen })).toBeUndefined();
   });
+});
+
+it("slaat een onveilige bron over vóór de netwerkoproep", async () => {
+  const ophalen = vi.fn();
+  expect(await fetchPdfPhoto("http://example.test/test.jpg", { ophalen })).toBeUndefined();
+  expect(ophalen).not.toHaveBeenCalled();
 });

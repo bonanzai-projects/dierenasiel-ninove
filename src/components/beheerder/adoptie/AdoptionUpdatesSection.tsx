@@ -350,7 +350,7 @@ export default function AdoptionUpdatesSection({ animalId, canWrite, updates, to
                           </button>
                         ) : (
                           <PdfViewerButton src={bestandUrl(f.id)} title={f.fileName} className={knop}>
-                            <span className="sr-only">PDF openen: </span>
+                            <span className="sr-only">PDF openen:</span>{" "}
                             {f.fileName}
                           </PdfViewerButton>
                         )}

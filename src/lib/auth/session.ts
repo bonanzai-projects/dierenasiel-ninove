@@ -1,9 +1,8 @@
+import { sessionSecret } from "@/lib/auth/secret";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
-const SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "dierenasiel-ninove-dev-secret-change-in-prod"
-);
+
 
 const SESSION_COOKIE = "session";
 const GUEST_COOKIE = "guest-mode";
@@ -42,14 +41,14 @@ export async function createSession(payload: SessionPayload): Promise<string> {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${SESSION_DURATION}s`)
-    .sign(SECRET);
+    .sign(sessionSecret());
 }
 
 export async function verifySession(
   token: string
 ): Promise<SessionPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, SECRET);
+    const { payload } = await jwtVerify(token, sessionSecret(), { algorithms: ["HS256"], requiredClaims: ["exp", "iat"] });
     return payload as unknown as SessionPayload;
   } catch {
     return null;
@@ -60,7 +59,16 @@ export async function getSession(): Promise<SessionPayload | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (!token) return null;
-  return verifySession(token);
+  const verified = await verifySession(token);
+  if (!verified || !Number.isSafeInteger(verified.userId)) return null;
+  const { db } = await import("@/lib/db");
+  const { users } = await import("@/lib/db/schema");
+  const { eq } = await import("drizzle-orm");
+  const [user] = await db.select({
+    userId: users.id, email: users.email, role: users.role, name: users.name, isActive: users.isActive,
+  }).from(users).where(eq(users.id, verified.userId)).limit(1);
+  if (!user?.isActive || user.email !== verified.email || user.role !== verified.role) return null;
+  return { userId: user.userId, email: user.email, role: user.role, name: user.name };
 }
 
 export async function setSessionCookie(token: string) {
@@ -80,12 +88,13 @@ export async function refreshSession(): Promise<SessionPayload | null> {
   if (!token) return null;
 
   try {
-    const { payload } = await jwtVerify(token, SECRET);
-    const session = payload as unknown as SessionPayload & { exp?: number };
+    const { payload } = await jwtVerify(token, sessionSecret(), { algorithms: ["HS256"], requiredClaims: ["exp", "iat"] });
+    const session = await getSession();
+    if (!session) return null;
 
     // Sliding window: re-issue token if less than REFRESH_THRESHOLD remaining
     const now = Math.floor(Date.now() / 1000);
-    if (session.exp && session.exp - now < REFRESH_THRESHOLD) {
+    if (payload.exp && payload.exp - now < REFRESH_THRESHOLD) {
       const newToken = await createSession({
         userId: session.userId,
         email: session.email,

@@ -1,5 +1,6 @@
 "use server";
 
+import { limitLogin } from "@/lib/auth/limit";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
@@ -21,6 +22,8 @@ export async function loginWithCredentials(email: string, password: string) {
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Ongeldige invoer" };
   }
+
+  if (!limitLogin(parsed.data.email)) return { error: "Probeer het over enkele minuten opnieuw." };
 
   const [user] = await db
     .select()
