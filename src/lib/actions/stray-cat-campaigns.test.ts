@@ -10,7 +10,6 @@ const {
   mockInsertValues,
   mockInsertReturning,
   mockInsert,
-  mockUpdateWhere,
   mockUpdateSet,
   mockUpdate,
 } = vi.hoisted(() => {
@@ -41,7 +40,6 @@ const {
     mockInsertValues,
     mockInsertReturning,
     mockInsert,
-    mockUpdateWhere,
     mockUpdateSet,
     mockUpdate,
   };
@@ -51,6 +49,10 @@ vi.mock("@/lib/auth/session", () => ({ getSession: mockGetSession }));
 vi.mock("@/lib/permissions", () => ({ hasPermission: mockHasPermission }));
 vi.mock("@/lib/audit", () => ({ logAudit: mockLogAudit }));
 vi.mock("next/cache", () => ({ revalidatePath: mockRevalidatePath }));
+vi.mock("@/lib/maps/geocode", () => ({ geocodeAddress: vi.fn() }));
+vi.mock("@/lib/queries/municipality-logos", () => ({
+  getMunicipalityLogoByName: vi.fn().mockResolvedValue(null),
+}));
 vi.mock("@/lib/queries/stray-cat-campaigns", () => ({
   getCampaignById: mockGetCampaignById,
   getOccupiedCageNumbers: mockGetOccupiedCageNumbers,
@@ -68,6 +70,7 @@ vi.mock("drizzle-orm", () => ({
   eq: vi.fn((...args: unknown[]) => ({ type: "eq", args })),
 }));
 
+import { geocodeAddress } from "@/lib/maps/geocode";
 import {
   createCampaignAction,
   deployCagesAction,
@@ -92,6 +95,9 @@ describe("createCampaignAction", () => {
 
   it("creates a campaign with status open", async () => {
     mockInsertReturning.mockResolvedValue([{ id: 1 }]);
+    vi.mocked(geocodeAddress).mockResolvedValueOnce({
+      lat: 50.83, lng: 4.02, formattedAddress: "Kerkstraat 1, Ninove", matchType: "huisnummer",
+    });
 
     const result = await createCampaignAction({
       requestDate: "2026-03-01",
@@ -100,6 +106,10 @@ describe("createCampaignAction", () => {
     });
 
     expect(result).toEqual({ success: true, data: { id: 1 } });
+    expect(geocodeAddress).toHaveBeenCalledWith("Kerkstraat 1", "Ninove");
+    expect(mockInsertValues).toHaveBeenCalledWith(expect.objectContaining({
+      status: "open", latitude: "50.83", longitude: "4.02", geocodeMatch: "huisnummer",
+    }));
     expect(mockInsert).toHaveBeenCalled();
     expect(mockLogAudit).toHaveBeenCalledWith(
       "stray_cat_campaign.created",
@@ -109,6 +119,22 @@ describe("createCampaignAction", () => {
       expect.objectContaining({ municipality: "Ninove" }),
     );
     expect(mockRevalidatePath).toHaveBeenCalledWith("/beheerder/dieren/zwerfkattenbeleid");
+  });
+
+  it("saves without coordinates and warns when the address is not found", async () => {
+    mockInsertReturning.mockResolvedValue([{ id: 1 }]);
+    vi.mocked(geocodeAddress).mockResolvedValueOnce(null);
+
+    const result = await createCampaignAction({
+      requestDate: "2026-03-01", municipality: "Ninove", address: "Teststraat 1",
+    });
+
+    expect(result).toEqual({
+      success: true, data: { id: 1 }, message: expect.stringContaining("niet teruggevonden"),
+    });
+    expect(mockInsertValues).toHaveBeenCalledWith(expect.objectContaining({
+      latitude: null, longitude: null, geocodeMatch: null,
+    }));
   });
 
   it("rejects unauthenticated user", async () => {

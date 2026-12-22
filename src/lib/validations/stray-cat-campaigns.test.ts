@@ -55,11 +55,21 @@ describe("deployCagesSchema", () => {
     expect(result.success).toBe(true);
   });
 
-  it("rejects missing cage numbers", () => {
-    const result = deployCagesSchema.safeParse({
+  it("allows omitting or clearing cage numbers during autosave", () => {
+    expect(deployCagesSchema.parse({ campaignId: 1 })).toEqual({
+      campaignId: 1, cageDeploymentDate: "", cageNumbers: "",
+    });
+    expect(deployCagesSchema.parse({
       campaignId: 1,
       cageDeploymentDate: "2026-03-05",
       cageNumbers: "",
+    })).toEqual({ campaignId: 1, cageDeploymentDate: "2026-03-05", cageNumbers: "" });
+  });
+
+  it("rejects cage numbers over 100 characters", () => {
+    const result = deployCagesSchema.safeParse({
+      campaignId: 1,
+      cageNumbers: "K".repeat(101),
     });
     expect(result.success).toBe(false);
   });

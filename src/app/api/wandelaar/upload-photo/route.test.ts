@@ -92,14 +92,20 @@ describe("POST /api/wandelaar/upload-photo", () => {
   });
 
   it("uploads to correct blob path with sanitized name", async () => {
-    const file = makeFile("my photo (1).jpg", "image/jpeg", 100);
+    const file = new File([new Uint8Array([0xff, 0xd8, 0x11, 0xff, 0xd9])], "my photo (1).jpg", {
+      type: "image/jpeg",
+    });
     await POST(makeRequest(file));
 
+    expect(mockPut).toHaveBeenCalledTimes(1);
     expect(mockPut).toHaveBeenCalledWith(
-      expect.stringMatching(/^walkers\/photos\/\d+-my_photo_1_.jpg$/),
-      file,
+      expect.stringMatching(/^walkers\/photos\/\d+-my_photo_1_\.jpg$/),
+      expect.objectContaining({ name: file.name, size: file.size, type: file.type }),
       { access: "public" },
     );
+    // Multipart parsing creates a new File with a fresh lastModified timestamp.
+    const uploaded: File = mockPut.mock.calls[0][1];
+    expect(await uploaded.arrayBuffer()).toEqual(await file.arrayBuffer());
   });
 
   it("returns 500 when blob upload fails", async () => {

@@ -1,0 +1,12 @@
+# Gedeelde opvolging vanaf story 10.83. Eerdere stories staan in het voortgangsoverzicht.
+generated: 2026-12-22
+project: dierenasiel-ninove
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+
+development_status:
+  # Epic 10: Klantfeedback
+  epic-10: in-progress
+  10-83-cloudverwerking-en-ci: done
+  epic-10-retrospective: optional
