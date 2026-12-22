@@ -25,20 +25,38 @@ export async function fetchPdfPhoto(
   { maxSize = 1200, ophalen = fetch, label = "foto" }: Opties = {},
 ): Promise<string | undefined> {
   try {
-    const res = await ophalen(url);
+    const target = new URL(url);
+    if (target.protocol !== "https:" || target.username || target.password) return undefined;
+    if (ophalen === fetch && !target.hostname.endsWith(".public.blob.vercel-storage.com")) return undefined;
+    const res = await ophalen(url, { signal: AbortSignal.timeout(12000), redirect: "error" });
     if (!res.ok) {
-      console.error(`${label}: HTTP ${res.status} voor ${url}`);
+      console.error(`${label}: HTTP ${res.status}`);
       return undefined;
     }
-    const origineel = Buffer.from(await res.arrayBuffer());
-    const jpeg = await sharp(origineel)
+    const maxBytes = 50 * 1024 * 1024;
+    if (!res.body || Number(res.headers.get("content-length")) > maxBytes) return undefined;
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return undefined;
+      }
+      chunks.push(value);
+    }
+    const origineel = Buffer.concat(chunks);
+    const jpeg = await sharp(origineel, { limitInputPixels: 100_000_000 })
       .rotate()
       .resize({ width: maxSize, height: maxSize, fit: "inside", withoutEnlargement: true })
       .jpeg({ quality: 75 })
       .toBuffer();
     return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
-  } catch (err) {
-    console.error(`${label} ophalen/verkleinen mislukt:`, err);
+  } catch {
+    console.error(`${label} ophalen/verkleinen mislukt.`);
     return undefined;
   }
 }

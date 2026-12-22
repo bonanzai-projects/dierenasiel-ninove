@@ -37,3 +37,9 @@ jobs:
       - name: Draai Vitest
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run test:run -- --maxWorkers=3
+      - name: Controleer pakketten
+        run: npm run security
+      - name: Controleer code
+        run: npm run lint
+      - name: Controleer productiebuild
+        run: npm run build

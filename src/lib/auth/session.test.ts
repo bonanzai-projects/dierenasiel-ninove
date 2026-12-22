@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { createSession, verifySession, SESSION_DURATION } from "./session";
 
+beforeEach(() => vi.stubEnv("JWT_SECRET", "test-only-random-key-for-isolated-signatures"));
 // Mock next/headers cookies
 vi.mock("next/headers", () => ({
   cookies: vi.fn(() =>
@@ -106,4 +107,9 @@ describe("verifySession", () => {
       : 30 * 24 * 60 * 60;
     expect(SESSION_DURATION).toBe(expected);
   });
+});
+
+it("weigert een sessie zonder geldig servergeheim", async () => {
+  vi.stubEnv("JWT_SECRET", "");
+  await expect(createSession({ userId: 7, name: "Test", email: "test@example.org", role: "medewerker" })).rejects.toThrow("JWT_SECRET");
 });

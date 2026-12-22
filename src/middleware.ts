@@ -1,3 +1,4 @@
+import { sessionSecret } from "@/lib/auth/secret";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
@@ -26,15 +27,13 @@ const BACKOFFICE_ROLES = [
   "coördinator",
 ];
 
-const SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "dierenasiel-ninove-dev-secret-change-in-prod"
-);
+
 
 async function getSessionRole(request: NextRequest): Promise<string | null> {
   const token = request.cookies.get("session")?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, SECRET);
+    const { payload } = await jwtVerify(token, sessionSecret(), { algorithms: ["HS256"], requiredClaims: ["exp", "iat"] });
     return (payload as { role?: string }).role ?? null;
   } catch {
     return null;

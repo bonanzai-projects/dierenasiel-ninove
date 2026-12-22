@@ -1,0 +1,29 @@
+# Security and release checks
+
+Report suspected incidents privately to the repository administrators. Keep personal
+data, authentication links, access tokens and production logs out of issues and CI.
+Restrict deploy and database access to named operators with MFA. Review access monthly
+and on every departure. Revoke active sessions and integration access when removing a user.
+
+## Release
+
+- Review Dependabot alerts and dependency updates weekly. Triage critical findings
+  immediately. Record owner, justification, mitigation and expiry for exceptions.
+- Review changes with a second maintainer. On a clean checkout run npm ci, npm run
+  security, npm run lint, npm run typecheck, npm test and npm run build. Run applicable
+  browser and database tests against isolated fixtures. Never point tests at production.
+- Verify signed-out, allowed, revoked and wrong-role cases at the server boundary.
+  Check sign-in, core transactions, error responses and security headers in a browser.
+  Review CSP report-only events locally before enforcing additional source restrictions.
+- Record the tested commit, checks and production alias. Compare Vercel's production SHA
+  to the reviewed commit. If a check fails, stop promotion or restore the last verified
+  compatible deployment. Do not roll back a security patch without containment.
+
+## Recovery
+
+Before a schema change, record a restore point and test migrations on an isolated branch.
+Quarterly, restore to a separate private database with integrations disabled. Verify row
+counts, relationships, grants, recent revisions and representative reads. Record owner,
+retention, restore timestamp, elapsed recovery time and results. Dispose of the test copy.
+For suspected exposure, preserve restricted audit evidence, contain affected access,
+rotate compromised credentials and verify the replacement before ending the incident.

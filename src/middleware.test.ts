@@ -1,9 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { SignJWT } from "jose";
 
-const SECRET = new TextEncoder().encode(
-  "dierenasiel-ninove-dev-secret-change-in-prod"
-);
+const SECRET = new TextEncoder().encode(process.env.JWT_SECRET);
+
 
 // Mock NextResponse before importing middleware
 const mockNext = vi.fn(() => ({ type: "next" as const }));
