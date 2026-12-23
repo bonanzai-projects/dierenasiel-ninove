@@ -33,6 +33,7 @@ describe("bulkMedicalTreatmentSchema", () => {
 
   it("weigert ongeldige datum en te veel dieren", () => {
     expect(bulkMedicalTreatmentSchema.safeParse({ ...valid, date: "23-12-2026" }).success).toBe(false);
+    expect(bulkMedicalTreatmentSchema.safeParse({ ...valid, date: "2999-01-01" }).success).toBe(false);
     expect(bulkMedicalTreatmentSchema.safeParse({
       ...valid,
       animalIds: Array.from({ length: 101 }, (_, index) => String(index + 1)),
