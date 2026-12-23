@@ -18,6 +18,12 @@ function etiket(overrides: Partial<BookletLabelInput> = {}) {
   return buildBookletLabel({ animal: dier, dewormings: [], ...overrides });
 }
 
+it("zet alle datums van loopsheid op volgorde en laat een lege lijst weg", () => {
+  expect(etiket({ heatDates: ["2025-11-18", "2025-05-09"] }).loopsheid)
+    .toEqual(["09/05/2025", "18/11/2025"]);
+  expect(etiket().loopsheid).toBeUndefined();
+});
+
 describe("buildBookletLabel — naam en chip", () => {
   it("neemt naam en chipnummer over, zonder spaties rond", () => {
     const model = etiket({ animal: { ...dier, name: "  Bo ", identificationNr: " 981000012345678 " } });
