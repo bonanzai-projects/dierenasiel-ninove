@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { DEWORMING_TYPES } from "./dewormings";
 import { VACCINATION_TYPES } from "./vaccinations";
+import { todayInBrussels } from "./animal-weights";
 
 export const BULK_MEDICAL_TREATMENTS = ["vaccinatie", "ontworming", "vlooien"] as const;
 export type BulkMedicalTreatment = (typeof BULK_MEDICAL_TREATMENTS)[number];
