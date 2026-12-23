@@ -29,6 +29,8 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Test de productiecontrole
+        run: node --test scripts/production.test.mjs
       - name: Installeer afhankelijkheden
         id: install
         run: npm ci --no-audit --no-fund
