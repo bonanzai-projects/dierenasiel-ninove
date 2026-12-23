@@ -86,6 +86,20 @@ export async function createUser(
     })
     .returning({ id: users.id });
 
+  if (formData.get("skipInvite") === "1") {
+    await logAudit("user_created", "user", created.id, null, {
+      role: parsed.data.role,
+      inviteSent: false,
+      inviteDeferred: true,
+    });
+    revalidatePath("/beheerder/gebruikers");
+    return {
+      success: true,
+      data: { sent: false },
+      message: "Gebruiker aangemaakt zonder uitnodiging.",
+    };
+  }
+
   const session = await getSession();
   const link = await sendAccountLink(
     { id: created.id, name: parsed.data.name, email },

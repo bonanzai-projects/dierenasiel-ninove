@@ -10,12 +10,16 @@ import KennelSelector from "@/components/beheerder/dieren/KennelSelector";
 import StatusChanger from "@/components/beheerder/dieren/StatusChanger";
 import OuttakeForm from "@/components/beheerder/dieren/OuttakeForm";
 import AdoptionToggle from "@/components/beheerder/dieren/AdoptionToggle";
+import { isAdopted } from "@/lib/animals/availability";
 import NeglectReportSection from "@/components/beheerder/dieren/NeglectReportSection";
 import BehaviorRecordSection from "@/components/beheerder/dieren/BehaviorRecordSection";
 import FeedingPlanSection from "@/components/beheerder/dieren/FeedingPlanSection";
 import VaccinationSection from "@/components/beheerder/dieren/VaccinationSection";
 import DewormingSection from "@/components/beheerder/dieren/DewormingSection";
 import AnimalWeightSection from "@/components/beheerder/dieren/AnimalWeightSection";
+import HeatDatesSection from "@/components/beheerder/dieren/HeatDatesSection";
+import { getHeatDates } from "@/lib/queries/animal-heat-dates";
+import { genderToMV } from "@/lib/animals/owner-return";
 import { intakeWeighing } from "@/lib/animals/weight";
 import VetVisitSection from "@/components/beheerder/dieren/VetVisitSection";
 import OperationSection from "@/components/beheerder/dieren/OperationSection";
@@ -99,6 +103,9 @@ export default async function DierDetailPage({ params }: Props) {
 
   if (!animal) notFound();
   const magSchrijven = session ? hasPermission(session.role, "animal:write") : false;
+  const heatDates = session && hasPermission(session.role, "animal:read") && genderToMV(animal.gender) === "V"
+    ? await getHeatDates(animalId)
+    : null;
 
   // Story 10.74: berichten na adoptie enkel voor wie adopties mag zien (niet bv. de dierenarts).
   const magAdoptieZien = session ? hasPermission(session.role, "adoption:read") : false;
@@ -148,6 +155,7 @@ export default async function DierDetailPage({ params }: Props) {
             <AdoptionToggle
               animalId={animalId}
               isAvailable={animal.isAvailableForAdoption ?? false}
+              adopted={isAdopted(animal)}
             />
           </div>
         </div>
@@ -223,6 +231,12 @@ export default async function DierDetailPage({ params }: Props) {
                   <DewormingSection animalId={animalId} dewormings={dewormingsList} />
                 </SectionCard>
               </div>
+
+              {heatDates && (
+                <SectionCard title="Loopsheid">
+                  <HeatDatesSection animalId={animalId} dates={heatDates} canWrite={magSchrijven} />
+                </SectionCard>
+              )}
 
               {/* Story 10.55 (Sven): gewicht op verschillende tijdstippen — nuttig bij
                   een IBN-dossier, maar evengoed bij het doseren van een ontworming. */}

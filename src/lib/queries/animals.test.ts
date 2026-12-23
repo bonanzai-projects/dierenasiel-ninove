@@ -267,6 +267,11 @@ describe("getAnimalById", () => {
     (db as any)._resetIndex();
   });
 
+  it("negeert verouderde adoptievinkjes op de fiche", async () => {
+    mockResults.push([{ id: 1, status: "geadopteerd", isAvailableForAdoption: true }]);
+    expect((await getAnimalById(1))?.isAvailableForAdoption).toBe(false);
+  });
+
   it("returns the animal when found by ID", async () => {
     const animal = { id: 1, name: "Rex", species: "hond", status: "beschikbaar" };
     mockResults.push([animal]);

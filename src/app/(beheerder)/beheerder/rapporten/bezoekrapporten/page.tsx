@@ -64,7 +64,6 @@ export default async function BezoekrapportenPage({ searchParams }: Props) {
           <ReportExportBar
             pdfUrl="/api/rapporten/bezoekrapporten/pdf"
             filenamePrefix="bezoekrapporten"
-            viewInApp
             pdfTitle="R11 — Bezoekrapporten contractdierenarts"
           />
         </Suspense>

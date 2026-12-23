@@ -39,6 +39,12 @@ const shiften = [
 beforeEach(() => vi.clearAllMocks());
 
 describe("EventShiftsPanel", () => {
+  it("toont de bezetting apart bij elke post", () => {
+    render(<EventShiftsPanel eventId={7} shifts={shiften} eventDate="2026-11-14" canWrite={false} />);
+    expect(within(screen.getByRole("group", { name: "Bar" })).getByText("2 shiften")).toBeVisible();
+    expect(within(screen.getByRole("group", { name: "Kassa" })).getByText("1 shift")).toBeVisible();
+  });
+
   it("groepeert per dag", () => {
     render(<EventShiftsPanel eventId={7} shifts={shiften} eventDate="2026-11-14" canWrite />);
     expect(screen.getByRole("region", { name: "zaterdag 14/11/2026" })).toBeInTheDocument();

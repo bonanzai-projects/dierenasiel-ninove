@@ -68,13 +68,19 @@ export default function EventShiftsPanel({ eventId, shifts, eventDate, canWrite 
           <section key={dag.date} aria-label={dag.label}>
             <h3 className="text-sm font-semibold text-gray-800">{dag.label}</h3>
 
-            <div className="mt-1 space-y-3">
+            <div className="mt-2 grid items-start gap-4 2xl:grid-cols-2">
               {dag.posten.map((groep) => (
-                <div key={groep.post} role="group" aria-label={groep.post}>
-                  <h4 className="text-xs font-medium uppercase tracking-wide text-gray-500">
-                    {groep.post}
-                  </h4>
-                  <ul className="divide-y divide-gray-100 border-y border-gray-100">
+                <div key={groep.post} role="group" aria-label={groep.post}
+                  className="min-w-0 rounded-lg border border-emerald-200 bg-white">
+                  <div className="flex items-center justify-between gap-3 rounded-t-lg bg-emerald-50 px-3 py-2">
+                    <h4 className="min-w-0 break-words text-base font-bold text-emerald-950">
+                      {groep.post}
+                    </h4>
+                    <span className="shrink-0 rounded-full bg-white px-2 py-1 text-xs font-medium text-emerald-800">
+                      {groep.shifts.length} {groep.shifts.length === 1 ? "shift" : "shiften"}
+                    </span>
+                  </div>
+                  <ul className="divide-y divide-gray-100 px-3">
                     {groep.shifts.map((s) =>
                       bewerktId === s.id ? (
                         <li key={s.id} className="py-2">
@@ -86,8 +92,8 @@ export default function EventShiftsPanel({ eventId, shifts, eventDate, canWrite 
                           />
                         </li>
                       ) : (
-                        <li key={s.id} className="flex items-start gap-2 py-1.5">
-                          <div className="min-w-0 flex-1">
+                        <li key={s.id} className="flex flex-wrap items-center gap-2 py-2">
+                          <div className="min-w-0 flex-[1_1_9rem] break-words">
                             <span className="text-sm text-gray-900">{s.personName}</span>
                             {s.notes && (
                               <span className="block text-xs text-gray-500">{s.notes}</span>

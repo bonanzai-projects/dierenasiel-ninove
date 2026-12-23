@@ -7,6 +7,17 @@
  * oplopend op datum gesorteerd zodat de oudste evaluatie links staat.
  */
 
+/** Hou de planning apart van de werkelijk uitgevoerde evaluaties. */
+export function plannedBehaviorDates(
+  todos: ReadonlyArray<{ type: string; isCompleted: boolean; dueDate: string | null }>,
+): string[] {
+  const dates = new Set<string>();
+  for (const todo of todos) {
+    if (todo.type === "gedragstest" && !todo.isCompleted && todo.dueDate) dates.add(todo.dueDate);
+  }
+  return [...dates].sort();
+}
+
 /** Sorteer gedragsfiches oplopend op datum (oudste eerst), stabiel, zonder mutatie. */
 export function sortBehaviorRecordsAsc<T extends { date: string }>(records: T[]): T[] {
   return records

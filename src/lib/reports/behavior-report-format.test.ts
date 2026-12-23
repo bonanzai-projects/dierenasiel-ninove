@@ -5,7 +5,17 @@ import {
   buildBehaviorColumns,
   chunkBehaviorColumns,
   behaviorRecorder,
+  plannedBehaviorDates,
 } from "./behavior-report-format";
+
+it("toont alleen geplande, open gedragstesten, zonder dubbele dagen en op volgorde", () => {
+  const task = { type: "gedragstest", isCompleted: false, dueDate: "2026-07-14" };
+  expect(plannedBehaviorDates([
+    task, { ...task, dueDate: null }, { ...task, dueDate: "2026-07-07" }, task,
+    { ...task, dueDate: "2026-07-01", isCompleted: true },
+    { ...task, dueDate: "2026-07-12", type: "fotosessie" },
+  ])).toEqual(["2026-07-07", "2026-07-14"]);
+});
 
 describe("sortBehaviorRecordsAsc", () => {
   it("sorts records ascending by date (oldest first)", () => {

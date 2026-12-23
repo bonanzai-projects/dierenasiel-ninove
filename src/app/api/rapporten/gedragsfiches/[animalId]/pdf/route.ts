@@ -4,6 +4,8 @@ import { requirePermission } from "@/lib/permissions";
 import { getAnimalById } from "@/lib/queries/animals";
 import { getBehaviorReportByAnimalId } from "@/lib/queries/reports";
 import { getShelterCaregivers } from "@/lib/queries/shelter-settings";
+import { getTodosByAnimalId } from "@/lib/queries/animal-todos";
+import { plannedBehaviorDates } from "@/lib/reports/behavior-report-format";
 import BehaviorReportPdf from "@/components/beheerder/rapporten/BehaviorReportPdf";
 import { createElement } from "react";
 
@@ -27,9 +29,10 @@ export async function GET(
     return new Response("Dier niet gevonden", { status: 404 });
   }
 
-  const [records, caregivers] = await Promise.all([
+  const [records, caregivers, todos] = await Promise.all([
     getBehaviorReportByAnimalId(animalId),
     getShelterCaregivers(),
+    getTodosByAnimalId(animalId),
   ]);
 
   const generatedAt = new Date().toLocaleDateString("nl-BE", {
@@ -49,6 +52,7 @@ export async function GET(
     },
     records,
     caregivers,
+    planned: plannedBehaviorDates(todos),
     generatedAt,
   }) as any;
   const buffer = await renderToBuffer(element);

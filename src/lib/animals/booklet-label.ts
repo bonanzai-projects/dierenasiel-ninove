@@ -19,6 +19,7 @@ export interface BookletLabelInput {
   };
   /** Rijen uit `dewormings` — ook vlooienbehandelingen, die hier wegvallen. */
   dewormings: { date: string; type: string; category: string }[];
+  heatDates?: string[];
 }
 
 export interface BookletLabelModel {
@@ -26,6 +27,7 @@ export interface BookletLabelModel {
   chip: string;
   /** Leeg = onbekend: blijft open om met de hand in te vullen. */
   steriel: string;
+  loopsheid?: string[];
   /** Van oud naar nieuw. */
   ontwormingen: { datum: string; product: string }[];
 }
@@ -52,7 +54,7 @@ function steriel({ isNeutered, neuteredByShelter, neuteredDate }: BookletLabelIn
   return "Ja";
 }
 
-export function buildBookletLabel({ animal, dewormings }: BookletLabelInput): BookletLabelModel {
+export function buildBookletLabel({ animal, dewormings, heatDates = [] }: BookletLabelInput): BookletLabelModel {
   const ontwormingen = dewormings
     .filter((rij) => rij.category === "ontworming")
     .sort((a, b) => a.date.localeCompare(b.date))
@@ -62,6 +64,7 @@ export function buildBookletLabel({ animal, dewormings }: BookletLabelInput): Bo
     naam: tekst(animal.name),
     chip: tekst(animal.identificationNr),
     steriel: steriel(animal),
+    ...(heatDates.length ? { loopsheid: [...heatDates].sort().map(datum) } : {}),
     ontwormingen,
   };
 }

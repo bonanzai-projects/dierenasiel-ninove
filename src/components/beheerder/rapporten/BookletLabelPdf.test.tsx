@@ -50,6 +50,17 @@ function alleTekst(model: BookletLabelModel): string {
 }
 
 describe("BookletLabelPdf", () => {
+  it("drukt loopsheid alleen af bij vaststellingen, naast de bestaande gegevens", async () => {
+    const model = { ...etiket, loopsheid: ["02/01/2025", "19/07/2025"] };
+    expect(alleTekst(etiket)).not.toContain("Loopsheid");
+    const text = alleTekst(model);
+    expect(text).toContain("Loopsheid");
+    expect(text).toContain("02/01/2025");
+    expect(text).toContain("19/07/2025");
+    expect(text).toContain("Ontwormingen");
+    expect(aantalEtiketten(await render(model))).toBe(1);
+  }, 30000);
+
   // Ruimere timeout zoals de andere PDF-tests (parallelle belasting in de volle suite).
   it("is precies 101 × 54 mm, liggend", async () => {
     const pdf = await render(etiket);

@@ -68,6 +68,7 @@ export default function UserForm({ editUser, onClose }: Props) {
   // Enkel om de samenvatting onder het keuzelijstje te tonen — het veld zelf
   // blijft uncontrolled, zodat de herstel-useEffect hieronder blijft werken.
   const [gekozenRol, setGekozenRol] = useState(editUser?.role ?? "");
+  const [skipInvite, setSkipInvite] = useState(false);
 
   const hasFieldError = (field: string): boolean =>
     !!(state && !state.success && state.fieldErrors?.[field]?.length);
@@ -234,10 +235,23 @@ export default function UserForm({ editUser, onClose }: Props) {
         </div>
 
         {!isEdit && (
-          <p className="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600">
-            Je kiest geen wachtwoord. De nieuwe gebruiker krijgt een mail met een link om er zelf
-            één in te stellen.
-          </p>
+          <div className="rounded-lg bg-gray-50 px-3 py-2">
+            <label className="flex items-center gap-2 text-sm font-medium text-gray-800">
+              <input
+                type="checkbox"
+                name="skipInvite"
+                value="1"
+                checked={skipInvite}
+                onChange={(e) => setSkipInvite(e.target.checked)}
+              />
+              Zonder uitnodiging aanmaken
+            </label>
+            <p className="mt-1 text-xs text-gray-600">
+              {skipInvite
+                ? "Er vertrekt nu geen mail. Je kan later via Bewerken een uitnodiging versturen."
+                : "De gebruiker krijgt een mail met een link om zelf een wachtwoord in te stellen."}
+            </p>
+          </div>
         )}
 
         {state && !state.success && state.error && (
@@ -254,7 +268,7 @@ export default function UserForm({ editUser, onClose }: Props) {
             disabled={isPending}
             className="rounded-md bg-[#1b4332] px-5 py-2 text-sm font-medium text-white hover:bg-[#2d6a4f] disabled:opacity-50"
           >
-            {isPending ? "Opslaan..." : isEdit ? "Bijwerken" : "Aanmaken en uitnodigen"}
+            {isPending ? "Opslaan..." : isEdit ? "Bijwerken" : skipInvite ? "Aanmaken zonder uitnodiging" : "Aanmaken en uitnodigen"}
           </button>
           <button
             type="button"

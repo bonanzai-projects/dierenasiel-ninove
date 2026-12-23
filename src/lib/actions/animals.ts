@@ -259,7 +259,8 @@ export async function updateAnimal(
       .limit(1);
     if (!oldAnimal) return { success: false, error: "Dier niet gevonden" };
 
-    const slug = slugify(parsed.data.name);
+    // Bij naamgenoten heeft de import een uniek volgnummer toegevoegd.
+    const slug = parsed.data.name === oldAnimal.name ? oldAnimal.slug : slugify(parsed.data.name);
     const baseSet: Record<string, unknown> = {
       name: parsed.data.name,
       slug,
@@ -316,6 +317,7 @@ export async function updateAnimal(
       .returning();
 
     await logAudit("update_animal", "animal", updated.id, oldAnimal, updated);
+    revalidatePath("/beheerder/rapporten/adopteren");
     revalidatePath("/beheerder/dieren");
     revalidatePath(`/beheerder/dieren/${parsed.data.id}`);
 

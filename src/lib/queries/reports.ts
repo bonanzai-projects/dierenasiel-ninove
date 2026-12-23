@@ -3,6 +3,8 @@ import { animals, behaviorRecords, vaccinations, dewormings, vetVisits, medicati
 import { eq, and, asc, desc, gte, lte, isNotNull, inArray, count, sql } from "drizzle-orm";
 import type { Animal, BehaviorRecord, BehaviorRecordWithRecorder, VetInspectionReport } from "@/types";
 import { latestByAnimalId, latestByAnimalIdForCategory } from "@/lib/reports/animal-report-format";
+import { withCurrentAvailability } from "@/lib/animals/availability";
+import { notAdopted } from "./adoptable";
 
 export interface AnimalReportFilters {
   species?: string;
@@ -71,7 +73,7 @@ async function enrichWithMedical(rows: Animal[]): Promise<AnimalReportRow[]> {
   const latestBeh = latestByAnimalId(behRows);
 
   return rows.map((a) => ({
-    ...a,
+    ...withCurrentAvailability(a),
     lastBehaviorDate: latestBeh.get(a.id)?.date ?? null,
     lastVaccinationDate: latestVax.get(a.id)?.date ?? null,
     lastVaccinationByShelter: latestVax.get(a.id)?.givenByShelter ?? null,
@@ -516,7 +518,7 @@ export async function getAdoptableAnimalsReport(
 ): Promise<AdoptableAnimalsReportResult> {
   const { species, page, pageSize } = filters;
 
-  const conditions = [eq(animals.isAvailableForAdoption, true)];
+  const conditions = [eq(animals.isAvailableForAdoption, true), notAdopted()];
   if (species) conditions.push(eq(animals.species, species));
 
   const whereClause = conditions.length > 1 ? and(...conditions) : conditions[0];

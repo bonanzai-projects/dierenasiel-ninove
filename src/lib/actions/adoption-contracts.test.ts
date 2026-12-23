@@ -229,8 +229,9 @@ describe("createAdoptionContract", () => {
   // AC5: Dier bijwerken
   it("updates animal status to geadopteerd", async () => {
     await createAdoptionContract(null, makeFormData(validData));
-    // Should update both candidate and animal
-    expect(mockUpdate).toHaveBeenCalled();
+    expect(mockUpdateSet).toHaveBeenCalledWith(
+      expect.objectContaining({ status: "geadopteerd", isAvailableForAdoption: false }),
+    );
   });
 
   it("updates candidate status to adopted", async () => {

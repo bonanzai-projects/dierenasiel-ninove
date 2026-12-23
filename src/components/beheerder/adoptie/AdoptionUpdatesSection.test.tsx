@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import type { AdoptionUpdateView } from "@/lib/queries/adoption-updates";
+import { stubPdfResponse } from "../shared/pdf-viewer-fixture";
 
 const h = vi.hoisted(() => ({
   mockCreate: vi.fn(), mockDelete: vi.fn(), mockDeleteFile: vi.fn(), mockRefresh: vi.fn(), mockPrepare: vi.fn(),
@@ -79,11 +80,13 @@ describe("AdoptionUpdatesSection — lijst", () => {
     await waitFor(() => expect(venster.querySelector("iframe")).toHaveAttribute("srcdoc", "<p>Hallo</p>"));
   });
 
-  it("opent een PDF in het venster van het programma", () => {
+  it("opent een PDF in het venster van het programma", async () => {
+    const request = stubPdfResponse();
     toon();
     fireEvent.click(screen.getByRole("button", { name: "PDF openen: dierenarts.pdf" }));
     const venster = screen.getByRole("dialog", { name: "dierenarts.pdf" });
-    expect(venster.querySelector("iframe")).toHaveAttribute("src", "/api/adoptie/berichten/bestand/42");
+    expect(request).toHaveBeenCalledWith("/api/adoptie/berichten/bestand/42", expect.any(Object));
+    await waitFor(() => expect(venster.querySelector("iframe")).toHaveAttribute("src", "blob:rapport"));
   });
 
   it("toont een uitleg als er nog niets is", () => {

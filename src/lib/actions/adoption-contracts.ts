@@ -137,6 +137,7 @@ export async function createAdoptionContract(
       .update(animals)
       .set({
         status: "geadopteerd",
+        isAvailableForAdoption: false,
         isInShelter: false,
         adoptedDate: parsed.data.contractDate,
         outtakeDate: parsed.data.contractDate,
@@ -170,6 +171,9 @@ export async function createAdoptionContract(
 
     await logAudit("create_adoption_contract", "adoption_contract", record.id, null, record);
     revalidatePath("/beheerder/adoptie");
+    revalidatePath("/beheerder/dieren");
+    revalidatePath(`/beheerder/dieren/${animal.id}`);
+    revalidatePath("/beheerder/rapporten/adopteren");
 
     return { success: true, data: record as AdoptionContract };
   } catch {
