@@ -6,6 +6,8 @@ import { db } from "@/lib/db";
 import { dewormings } from "@/lib/db/schema";
 import { requirePermission } from "@/lib/permissions";
 import { getAnimalById } from "@/lib/queries/animals";
+import { genderToMV } from "@/lib/animals/owner-return";
+import { getHeatDates } from "@/lib/queries/animal-heat-dates";
 import { buildBookletLabel } from "@/lib/animals/booklet-label";
 import BookletLabelPdf from "@/components/beheerder/rapporten/BookletLabelPdf";
 
@@ -51,6 +53,7 @@ export async function GET(
       neuteredDate: animal.neuteredDate,
     },
     dewormings: behandelingen,
+    heatDates: genderToMV(animal.gender) === "V" ? await getHeatDates(animalId) : [],
   });
 
   const element = createElement(BookletLabelPdf, { etiket });

@@ -203,6 +203,16 @@ export const animalWeights = pgTable("animal_weights", {
   index("idx_animal_weights_animal_date").on(table.animalId, table.date),
 ]);
 
+export const animalHeatDates = pgTable("animal_heat_dates", {
+  id: serial("id").primaryKey(),
+  animalId: integer("animal_id").notNull().references(() => animals.id, { onDelete: "cascade" }),
+  date: date("date").notNull(),
+  recordedBy: integer("recorded_by").references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  unique("uq_animal_heat_date").on(table.animalId, table.date),
+]);
+
 export const behaviorRecords = pgTable("behavior_records", {
   id: serial("id").primaryKey(),
   animalId: integer("animal_id").notNull().references(() => animals.id, { onDelete: "cascade" }),

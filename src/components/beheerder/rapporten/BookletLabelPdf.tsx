@@ -61,6 +61,13 @@ export default function BookletLabelPdf({ etiket }: { etiket: BookletLabelModel 
           )}
         </View>
 
+        {etiket.loopsheid?.length ? (
+          <View style={styles.rij}>
+            <Text style={styles.label}>Loopsheid</Text>
+            <Text style={styles.waarde}>{etiket.loopsheid.join(" · ")}</Text>
+          </View>
+        ) : null}
+
         <Text style={styles.kopje}>Ontwormingen</Text>
         {etiket.ontwormingen.length === 0 ? (
           <Text style={styles.geen}>Geen ontwormingen geregistreerd</Text>

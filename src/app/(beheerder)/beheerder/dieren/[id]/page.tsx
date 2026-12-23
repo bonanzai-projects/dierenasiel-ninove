@@ -17,6 +17,9 @@ import FeedingPlanSection from "@/components/beheerder/dieren/FeedingPlanSection
 import VaccinationSection from "@/components/beheerder/dieren/VaccinationSection";
 import DewormingSection from "@/components/beheerder/dieren/DewormingSection";
 import AnimalWeightSection from "@/components/beheerder/dieren/AnimalWeightSection";
+import HeatDatesSection from "@/components/beheerder/dieren/HeatDatesSection";
+import { getHeatDates } from "@/lib/queries/animal-heat-dates";
+import { genderToMV } from "@/lib/animals/owner-return";
 import { intakeWeighing } from "@/lib/animals/weight";
 import VetVisitSection from "@/components/beheerder/dieren/VetVisitSection";
 import OperationSection from "@/components/beheerder/dieren/OperationSection";
@@ -100,6 +103,9 @@ export default async function DierDetailPage({ params }: Props) {
 
   if (!animal) notFound();
   const magSchrijven = session ? hasPermission(session.role, "animal:write") : false;
+  const heatDates = session && hasPermission(session.role, "animal:read") && genderToMV(animal.gender) === "V"
+    ? await getHeatDates(animalId)
+    : null;
 
   // Story 10.74: berichten na adoptie enkel voor wie adopties mag zien (niet bv. de dierenarts).
   const magAdoptieZien = session ? hasPermission(session.role, "adoption:read") : false;
@@ -225,6 +231,12 @@ export default async function DierDetailPage({ params }: Props) {
                   <DewormingSection animalId={animalId} dewormings={dewormingsList} />
                 </SectionCard>
               </div>
+
+              {heatDates && (
+                <SectionCard title="Loopsheid">
+                  <HeatDatesSection animalId={animalId} dates={heatDates} canWrite={magSchrijven} />
+                </SectionCard>
+              )}
 
               {/* Story 10.55 (Sven): gewicht op verschillende tijdstippen — nuttig bij
                   een IBN-dossier, maar evengoed bij het doseren van een ontworming. */}
