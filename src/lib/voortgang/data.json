@@ -1014,7 +1014,9 @@
         {
           "id": "10.84",
           "title": "Medische behandeling voor meerdere honden registreren",
-          "status": "in-progress"
+          "status": "done",
+          "doneOn": "2026-12-23",
+          "doneAt": "2026-12-23T08:23:00.000Z"
         }
       ]
     },
