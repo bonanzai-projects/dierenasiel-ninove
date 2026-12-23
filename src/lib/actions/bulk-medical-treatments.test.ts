@@ -99,6 +99,26 @@ describe("createBulkMedicalTreatment", () => {
     ]);
   });
 
+  it("registreert een vlooienproduct op iedere geselecteerde fiche", async () => {
+    h.mockReturning.mockResolvedValue([
+      { id: 31, animalId: 1, category: "vlooien", type: "Frontline spot-on", date: "2026-12-23" },
+      { id: 32, animalId: 2, category: "vlooien", type: "Frontline spot-on", date: "2026-12-23" },
+    ]);
+
+    const result = await createBulkMedicalTreatment(null, form({
+      treatment: "vlooien",
+      product: "Frontline spot-on",
+      date: "2026-12-23",
+      animalIds: ["1", "2"],
+    }));
+
+    expect(result).toEqual({ success: true, data: { count: 2 } });
+    expect(h.mockValues).toHaveBeenCalledWith([
+      expect.objectContaining({ animalId: 1, category: "vlooien", type: "Frontline spot-on" }),
+      expect.objectContaining({ animalId: 2, category: "vlooien", type: "Frontline spot-on" }),
+    ]);
+  });
+
   it("weigert dieren die geen hond in het asiel zijn zodat niets gedeeltelijk wordt opgeslagen", async () => {
     const result = await createBulkMedicalTreatment(null, form({
       treatment: "vlooien", product: "Frontline", date: "2026-12-23", animalIds: ["1", "3"],
