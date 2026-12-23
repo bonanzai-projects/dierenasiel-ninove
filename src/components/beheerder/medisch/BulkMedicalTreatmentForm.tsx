@@ -130,6 +130,7 @@ export default function BulkMedicalTreatmentForm({
               type="date"
               required
               defaultValue={today}
+              max={today}
               className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-emerald-500"
             />
             <FieldError errors={fieldErrors?.date} />
