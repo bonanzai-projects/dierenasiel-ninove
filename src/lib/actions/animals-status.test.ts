@@ -214,6 +214,7 @@ describe("registerOuttake", () => {
     expect(mockUpdateSet).toHaveBeenCalledWith(
       expect.objectContaining({
         status: "geadopteerd",
+        isAvailableForAdoption: false,
         isInShelter: false,
         outtakeDate: "2026-02-26",
         outtakeReason: "adoptie",
@@ -516,6 +517,12 @@ describe("toggleAdoptionAvailability", () => {
 
     expect(result.success).toBe(false);
     if (!result.success) expect(result.error).toContain("niet gevonden");
+  });
+
+  it("weigert opnieuw aanvinken na adoptie", async () => {
+    mockSelectLimit.mockResolvedValue([{ ...mockAnimal, status: "geadopteerd" }]);
+    expect((await toggleAdoptionAvailability(1, true)).success).toBe(false);
+    expect(mockUpdateSet).not.toHaveBeenCalled();
   });
 
   it("sets isAvailableForAdoption to true", async () => {

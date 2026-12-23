@@ -61,6 +61,16 @@ beforeEach(() => {
 });
 
 describe("createUser", () => {
+  it("kan een gebruiker bewaren zonder uitnodiging of activatielink", async () => {
+    const result = await createUser(null, form({ ...nieuw, skipInvite: "1" }));
+    expect(result.success).toBe(true);
+    expect(mockInsertReturning).toHaveBeenCalledOnce();
+    expect(mockSendAccountLink).not.toHaveBeenCalled();
+    expect(result.success && result.data?.inviteUrl).toBeUndefined();
+    expect(mockLogAudit).toHaveBeenCalledWith("user_created", "user", 7, null,
+      expect.objectContaining({ inviteSent: false, inviteDeferred: true }));
+  });
+
   it("vraagt geen wachtwoord meer en stuurt een uitnodiging", async () => {
     const result = await createUser(null, form(nieuw));
 

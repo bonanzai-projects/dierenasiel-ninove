@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import PdfViewerButton from "./PdfViewer";
@@ -15,21 +15,46 @@ function toonKnop(src = "/api/rapporten/bezoekrapport/7/pdf") {
 }
 
 describe("PdfViewerButton", () => {
+  beforeEach(() => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("%PDF", {
+      headers: { "Content-Type": "application/pdf", "Content-Disposition": "attachment" },
+    })));
+    vi.stubGlobal("URL", class extends URL {
+      static createObjectURL = vi.fn(() => "blob:rapport");
+      static revokeObjectURL = vi.fn();
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
   it("toont niets van de PDF zolang er niet geklikt is", () => {
     toonKnop();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.querySelector("iframe")).toBeNull();
   });
 
-  it("opent de PDF in een venster in het programma", () => {
+  it("opent een download als tijdelijke lokale PDF en ruimt hem op bij sluiten", async () => {
     toonKnop();
     fireEvent.click(screen.getByRole("button", { name: "Bekijken" }));
 
-    const venster = screen.getByRole("dialog", { name: "Bezoekrapport 2026-09-01" });
-    const pdf = venster.querySelector("iframe") as HTMLIFrameElement;
-    expect(pdf).not.toBeNull();
-    expect(pdf.getAttribute("src")).toBe("/api/rapporten/bezoekrapport/7/pdf");
-    expect(pdf).toHaveAttribute("title", "Bezoekrapport 2026-09-01");
+    const pdf = await screen.findByTitle("Bezoekrapport 2026-09-01");
+    expect(pdf).toHaveAttribute("src", "blob:rapport");
+    expect(fetch).toHaveBeenCalledWith("/api/rapporten/bezoekrapport/7/pdf",
+      expect.objectContaining({ cache: "no-store" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sluiten" }));
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:rapport");
+  });
+
+  it("toont geen HTML of onbevoegd antwoord in het venster", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response("login", { headers: { "Content-Type": "text/html" } }));
+    toonKnop();
+    fireEvent.click(screen.getByRole("button", { name: "Bekijken" }));
+    expect(await screen.findByRole("alert")).toBeVisible();
+    expect(document.querySelector("iframe")).toBeNull();
+    expect(URL.createObjectURL).not.toHaveBeenCalled();
   });
 
   it("biedt een knop om toch te downloaden", () => {

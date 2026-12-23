@@ -474,6 +474,15 @@ describe("updateAnimal", () => {
     }
   });
 
+  it("bewaart de unieke URL van een naamgenoot bij aanpassen van de intakereden", async () => {
+    mockSelectLimit.mockResolvedValue([{ ...existingAnimal, name: "Test", slug: "test-2" }]);
+    const result = await updateAnimal(null, makeFormData({ ...updateFormData, name: "Test", intakeReason: "afstand" }));
+    expect(result.success).toBe(true);
+    expect(mockUpdateSet).toHaveBeenCalledWith(
+      expect.objectContaining({ slug: "test-2", intakeReason: "afstand" }),
+    );
+  });
+
   it("updates slug when name changes", async () => {
     await updateAnimal(null, makeFormData(updateFormData));
 
