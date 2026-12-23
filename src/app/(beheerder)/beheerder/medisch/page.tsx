@@ -5,9 +5,12 @@ import AnimalMedicationCard from "@/components/beheerder/medisch/AnimalMedicatio
 import BulkMedicalTreatmentForm from "@/components/beheerder/medisch/BulkMedicalTreatmentForm";
 import { getAnimalsInShelter } from "@/lib/queries/animals";
 import { todayInBrussels } from "@/lib/validations/animal-weights";
+import { getSession } from "@/lib/auth/session";
+import { hasPermission } from "@/lib/permissions";
 
 export default async function MedischOverzichtPage() {
-  const [medicationsWithStatus, animalsInShelter] = await Promise.all([
+  const [session, medicationsWithStatus, animalsInShelter] = await Promise.all([
+    getSession(),
     getActiveMedicationsWithTodayStatus(),
     getAnimalsInShelter(),
   ]);
@@ -47,7 +50,9 @@ export default async function MedischOverzichtPage() {
         </Link>
       </div>
 
-      <BulkMedicalTreatmentForm dogs={dogs} today={todayInBrussels()} />
+      {session && hasPermission(session.role, "medical:first_check") && (
+        <BulkMedicalTreatmentForm dogs={dogs} today={todayInBrussels()} />
+      )}
 
       <div className="mt-6">
         <ComplianceHeader total={totalMeds} checked={checkedMeds} />
