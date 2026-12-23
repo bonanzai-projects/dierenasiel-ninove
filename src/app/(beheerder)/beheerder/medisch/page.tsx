@@ -2,9 +2,21 @@ import Link from "next/link";
 import { getActiveMedicationsWithTodayStatus } from "@/lib/queries/medication-logs";
 import ComplianceHeader from "@/components/beheerder/medisch/ComplianceHeader";
 import AnimalMedicationCard from "@/components/beheerder/medisch/AnimalMedicationCard";
+import BulkMedicalTreatmentForm from "@/components/beheerder/medisch/BulkMedicalTreatmentForm";
+import { getAnimalsInShelter } from "@/lib/queries/animals";
+import { todayInBrussels } from "@/lib/validations/animal-weights";
+import { getSession } from "@/lib/auth/session";
+import { hasPermission } from "@/lib/permissions";
 
 export default async function MedischOverzichtPage() {
-  const medicationsWithStatus = await getActiveMedicationsWithTodayStatus();
+  const [session, medicationsWithStatus, animalsInShelter] = await Promise.all([
+    getSession(),
+    getActiveMedicationsWithTodayStatus(),
+    getAnimalsInShelter(),
+  ]);
+  const dogs = animalsInShelter
+    .filter((animal) => animal.species === "hond")
+    .map(({ id, name, identificationNr }) => ({ id, name, identificationNr }));
 
   // Group by animal
   const byAnimal = new Map<number, typeof medicationsWithStatus>();
@@ -23,7 +35,7 @@ export default async function MedischOverzichtPage() {
         Medisch Overzicht
       </h1>
       <p className="mt-1 text-sm text-gray-500">
-        Dagelijkse medicatie afvinken voor alle dieren.
+        Registreer gezamenlijke behandelingen en vink dagelijkse medicatie af.
       </p>
 
       <div className="mt-4">
@@ -37,6 +49,10 @@ export default async function MedischOverzichtPage() {
           Bezoekrapporten contractdierenarts
         </Link>
       </div>
+
+      {session && hasPermission(session.role, "medical:first_check") && (
+        <BulkMedicalTreatmentForm dogs={dogs} today={todayInBrussels()} />
+      )}
 
       <div className="mt-6">
         <ComplianceHeader total={totalMeds} checked={checkedMeds} />

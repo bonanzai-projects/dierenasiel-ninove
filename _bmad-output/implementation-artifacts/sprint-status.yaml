@@ -9,4 +9,5 @@ development_status:
   # Epic 10: Klantfeedback
   epic-10: in-progress
   10-83-cloudverwerking-en-ci: done
+  10-84-medische-bulkregistratie: done
   epic-10-retrospective: optional
