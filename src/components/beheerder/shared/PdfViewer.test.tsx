@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import PdfViewerButton from "./PdfViewer";
+import { stubPdfResponse } from "./pdf-viewer-fixture";
 
 // Story 10.71 — een PDF bekijken in het programma, met de mogelijkheid om toch te downloaden.
 
@@ -16,13 +17,7 @@ function toonKnop(src = "/api/rapporten/bezoekrapport/7/pdf") {
 
 describe("PdfViewerButton", () => {
   beforeEach(() => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("%PDF", {
-      headers: { "Content-Type": "application/pdf", "Content-Disposition": "attachment" },
-    })));
-    vi.stubGlobal("URL", class extends URL {
-      static createObjectURL = vi.fn(() => "blob:rapport");
-      static revokeObjectURL = vi.fn();
-    });
+    stubPdfResponse();
   });
 
   afterEach(() => {

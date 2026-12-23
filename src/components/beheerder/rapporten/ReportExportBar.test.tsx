@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { stubPdfResponse } from "../shared/pdf-viewer-fixture";
 import "@testing-library/jest-dom/vitest";
 
 vi.mock("next/navigation", () => ({
@@ -9,24 +10,23 @@ vi.mock("next/navigation", () => ({
 
 import ReportExportBar from "./ReportExportBar";
 
-vi.mock("@/components/beheerder/shared/PdfViewer", () => ({
-  default: ({ src, title }: { src: string; title: string }) => (
-    <button data-src={src} title={title}>PDF bekijken</button>
-  ),
-}));
+afterEach(() => { vi.unstubAllGlobals(); });
 
 describe("ReportExportBar", () => {
-  it("gebruikt standaard de viewer met de geselecteerde filters", () => {
+  it("gebruikt standaard de viewer met de geselecteerde filters", async () => {
+    const request = stubPdfResponse();
     render(<ReportExportBar pdfUrl="/api/rapporten/kennels/pdf" filenamePrefix="kennelbezetting" />);
 
-    expect(screen.getByRole("button", { name: /PDF bekijken/ })).toHaveAttribute(
-      "data-src",
-      "/api/rapporten/kennels/pdf?van=2026-01-01&tot=2026-09-13",
-    );
     expect(screen.queryByRole("link")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /PDF bekijken/ }));
+    expect(request).toHaveBeenCalledWith(
+      "/api/rapporten/kennels/pdf?van=2026-01-01&tot=2026-09-13", expect.any(Object),
+    );
+    expect(await screen.findByTitle("Rapport")).toHaveAttribute("src", "blob:rapport");
   });
 
-  it("behoudt de specifieke titel en datums van een rapport", () => {
+  it("behoudt de specifieke titel en datums van een rapport", async () => {
+    const request = stubPdfResponse();
     render(
       <ReportExportBar
         pdfUrl="/api/rapporten/bezoekrapporten/pdf"
@@ -36,10 +36,13 @@ describe("ReportExportBar", () => {
     );
 
     expect(screen.queryByRole("link", { name: /PDF Export/ })).toBeNull();
-    const button = screen.getByRole("button", { name: /PDF bekijken/ });
-    expect(button).toHaveAttribute("title", "R11 — Bezoekrapporten contractdierenarts");
-    expect(button).toHaveAttribute("data-src",
-      "/api/rapporten/bezoekrapporten/pdf?van=2026-01-01&tot=2026-09-13",
+    fireEvent.click(screen.getByRole("button", { name: /PDF bekijken/ }));
+    expect(request).toHaveBeenCalledWith(
+      "/api/rapporten/bezoekrapporten/pdf?van=2026-01-01&tot=2026-09-13", expect.any(Object),
+    );
+    expect(await screen.findByTitle("R11 — Bezoekrapporten contractdierenarts")).toHaveAttribute("src", "blob:rapport");
+    expect(screen.getByRole("link", { name: "Downloaden" })).toHaveAttribute(
+      "href", "/api/rapporten/bezoekrapporten/pdf?van=2026-01-01&tot=2026-09-13&download=1",
     );
   });
 });

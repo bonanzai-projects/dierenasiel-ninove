@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { stubPdfResponse } from "../shared/pdf-viewer-fixture";
 import "@testing-library/jest-dom/vitest";
 import type { VetInspectionReport } from "@/types";
 
@@ -32,12 +33,16 @@ describe("InspectionReportView — PDF (Story 10.71)", () => {
     expect(screen.queryByRole("link", { name: "PDF downloaden" })).toBeNull();
   });
 
-  it("toont de PDF in een venster, met de mogelijkheid om toch te downloaden", () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it("toont de PDF in een venster, met de mogelijkheid om toch te downloaden", async () => {
+    const request = stubPdfResponse();
     render(<InspectionReportView report={rapport} />);
     fireEvent.click(screen.getByRole("button", { name: "PDF bekijken" }));
 
     const venster = screen.getByRole("dialog");
-    expect(venster.querySelector("iframe")?.getAttribute("src")).toBe("/api/rapporten/bezoekrapport/7/pdf");
+    expect(request).toHaveBeenCalledWith("/api/rapporten/bezoekrapport/7/pdf", expect.any(Object));
+    await waitFor(() => expect(venster.querySelector("iframe")).toHaveAttribute("src", "blob:rapport"));
     expect(screen.getByRole("link", { name: "Downloaden" })).toHaveAttribute(
       "href",
       "/api/rapporten/bezoekrapport/7/pdf?download=1",

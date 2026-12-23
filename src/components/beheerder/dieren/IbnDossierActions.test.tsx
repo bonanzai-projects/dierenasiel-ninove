@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { stubPdfResponse } from "../shared/pdf-viewer-fixture";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 
@@ -22,11 +23,15 @@ beforeEach(() => {
 });
 
 describe("IbnDossierActions", () => {
-  it("opent het dossier in het programma", () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it("opent het dossier in het programma", async () => {
+    const request = stubPdfResponse();
     toon();
     fireEvent.click(screen.getByRole("button", { name: "IBN-dossier bekijken" }));
     const venster = screen.getByRole("dialog", { name: "IBN-dossier Bo" });
-    expect(venster.querySelector("iframe")?.getAttribute("src")).toBe("/api/dieren/315/ibn-dossier/pdf");
+    expect(request).toHaveBeenCalledWith("/api/dieren/315/ibn-dossier/pdf", expect.any(Object));
+    await waitFor(() => expect(venster.querySelector("iframe")).toHaveAttribute("src", "blob:rapport"));
   });
 
   it("toont het mailformulier pas na een klik", () => {
