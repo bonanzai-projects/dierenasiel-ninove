@@ -23,7 +23,8 @@ export const bulkMedicalTreatmentSchema = z
     date: z
       .string()
       .min(1, "Datum is verplicht")
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Ongeldig datumformaat"),
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Ongeldig datumformaat")
+      .refine((date) => date <= todayInBrussels(), "De datum kan niet in de toekomst liggen"),
     notes: z.string().trim().max(2000, "Opmerkingen mogen max. 2000 tekens zijn").optional(),
   })
   .superRefine((data, ctx) => {
