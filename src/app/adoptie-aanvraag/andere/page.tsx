@@ -3,6 +3,7 @@ import { animals } from "@/lib/db/schema";
 import { eq, and, asc, notInArray } from "drizzle-orm";
 import PublicAdoptionForm from "@/components/adoptie/PublicAdoptionForm";
 import { adoptionChoice } from "@/lib/animals/adoption-choice";
+import { notAdopted } from "@/lib/queries/adoptable";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ export default async function AndereAdoptieAanvraagPage() {
       and(
         notInArray(animals.species, ["hond", "kat"]),
         eq(animals.isAvailableForAdoption, true),
+        notAdopted(),
       ),
     )
     .orderBy(asc(animals.name));

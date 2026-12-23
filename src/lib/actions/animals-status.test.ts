@@ -67,6 +67,8 @@ vi.mock("@/lib/db/schema", () => ({
 }));
 
 vi.mock("drizzle-orm", () => ({
+  and: vi.fn((...args: unknown[]) => ({ type: "and", args })),
+  sql: vi.fn(),
   eq: vi.fn((...args: unknown[]) => ({ type: "eq", args })),
 }));
 

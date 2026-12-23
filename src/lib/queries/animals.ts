@@ -2,6 +2,8 @@ import { db } from "@/lib/db";
 import { animals, kennels } from "@/lib/db/schema";
 import { eq, and, ne, desc, asc, or, ilike, sql, isNotNull, getTableColumns } from "drizzle-orm";
 import type { Animal } from "@/types";
+import { withCurrentAvailability } from "@/lib/animals/availability";
+import { notAdopted } from "./adoptable";
 
 export interface AdminAnimalListOptions {
   search?: string;
@@ -50,7 +52,7 @@ export async function getAnimalById(id: number): Promise<Animal | null> {
       .from(animals)
       .where(eq(animals.id, id))
       .limit(1);
-    return (results[0] as Animal) ?? null;
+    return results[0] ? withCurrentAvailability(results[0] as Animal) : null;
   } catch (err) {
     console.error("getAnimalById query failed:", err);
     return null;
@@ -137,7 +139,7 @@ export async function getAnimalsForAdmin(
     ]);
 
     return {
-      animals: results as AdminAnimalListItem[],
+      animals: (results as AdminAnimalListItem[]).map(withCurrentAvailability),
       total: (totalResult as { count: number }[])[0]?.count ?? 0,
     };
   } catch (err) {
@@ -176,6 +178,7 @@ export async function getAnimalsAvailableForAdoption(): Promise<Animal[]> {
       .where(
         and(
           eq(animals.isAvailableForAdoption, true),
+          notAdopted(),
           eq(animals.isInShelter, true),
         ),
       )

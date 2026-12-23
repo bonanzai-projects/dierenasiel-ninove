@@ -60,6 +60,15 @@ describe("UserForm — nieuwe gebruiker", () => {
     expect(screen.getByRole("button", { name: /aanmaken en uitnodigen/i })).toBeInTheDocument();
   });
 
+  it("maakt uitstel uitdrukkelijk en laat standaard de uitnodiging aan", () => {
+    const { container } = render(<UserForm editUser={null} onClose={() => {}} />);
+    const form = container.querySelector("form")!;
+    expect(new FormData(form).has("skipInvite")).toBe(false);
+    fireEvent.click(screen.getByLabelText("Zonder uitnodiging aanmaken"));
+    expect(new FormData(form).get("skipInvite")).toBe("1");
+    expect(screen.getByRole("button", { name: "Aanmaken zonder uitnodiging" })).toBeVisible();
+  });
+
   it("sluit het formulier wanneer de uitnodiging vertrokken is", async () => {
     const onClose = vi.fn();
     const { container } = render(<UserForm editUser={null} onClose={onClose} />);

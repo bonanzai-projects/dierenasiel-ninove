@@ -10,13 +10,38 @@ interface DialogProps {
   onClose: () => void;
 }
 
-/**
- * Story 10.71 — een PDF bekijken in het programma i.p.v. hem te downloaden (Sven, R11:
- * "gezien beveiligen van gegevens"). De route stuurt de PDF `inline`; "Downloaden" vraagt
- * dezelfde PDF op met `?download=1`. Een browser kan opslaan nooit helemaal verhinderen,
- * maar standaard belandt er geen kopie meer in de map Downloads.
- */
+/** Ook bruikbaar voor routes met Content-Disposition attachment en X-Frame-Options DENY. */
 function PdfViewerDialog({ src, title, onClose }: DialogProps) {
+  const [preview, setPreview] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let url: string | undefined;
+    async function load() {
+      try {
+        const response = await fetch(src, {
+          cache: "no-store",
+          mode: "same-origin",
+          signal: controller.signal,
+        });
+        const type = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+        if (!response.ok || type !== "application/pdf") throw new Error("Geen PDF");
+        const file = await response.blob();
+        if (controller.signal.aborted) return;
+        url = URL.createObjectURL(file);
+        setPreview(url);
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      }
+    }
+    void load();
+    return () => {
+      controller.abort();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [src]);
+
   // Escape sluit, zoals de andere vensters in de backoffice.
   useEffect(() => {
     function opToets(e: KeyboardEvent) {
@@ -56,7 +81,15 @@ function PdfViewerDialog({ src, title, onClose }: DialogProps) {
             </button>
           </div>
         </div>
-        <iframe title={title} src={src} className="w-full flex-1 border-0" />
+        {failed ? (
+          <p role="alert" className="p-4 text-sm text-red-700">
+            De PDF kon niet worden geopend. Controleer of je nog aangemeld bent en probeer opnieuw.
+          </p>
+        ) : preview ? (
+          <iframe title={title} src={preview} className="w-full flex-1 border-0" />
+        ) : (
+          <p role="status" className="p-4 text-sm text-gray-600">PDF laden…</p>
+        )}
       </div>
     </div>,
     document.body,
@@ -64,7 +97,7 @@ function PdfViewerDialog({ src, title, onClose }: DialogProps) {
 }
 
 interface ButtonProps {
-  /** Adres van de PDF-route; die moet `inline` antwoorden en `?download=1` kennen. */
+  /** Interne PDF-route die bij ?download=1 een download aanbiedt. */
   src: string;
   title: string;
   className?: string;
@@ -80,7 +113,7 @@ export default function PdfViewerButton({ src, title, className, children }: But
       <button type="button" onClick={() => setOpen(true)} className={className}>
         {children}
       </button>
-      {open && <PdfViewerDialog src={src} title={title} onClose={() => setOpen(false)} />}
+      {open && <PdfViewerDialog key={src} src={src} title={title} onClose={() => setOpen(false)} />}
     </>
   );
 }

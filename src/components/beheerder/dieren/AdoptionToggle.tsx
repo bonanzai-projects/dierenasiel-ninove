@@ -7,9 +7,10 @@ import { toggleAdoptionAvailability } from "@/lib/actions/animals-status";
 interface AdoptionToggleProps {
   animalId: number;
   isAvailable: boolean;
+  adopted?: boolean;
 }
 
-export default function AdoptionToggle({ animalId, isAvailable }: AdoptionToggleProps) {
+export default function AdoptionToggle({ animalId, isAvailable, adopted = false }: AdoptionToggleProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -34,16 +35,17 @@ export default function AdoptionToggle({ animalId, isAvailable }: AdoptionToggle
         <input
           id="adoption-toggle"
           type="checkbox"
-          checked={isAvailable}
+          checked={isAvailable && !adopted}
           onChange={handleChange}
-          disabled={isPending}
+          disabled={isPending || adopted}
           className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
         />
         <span className="text-sm font-medium text-gray-700">
           Adopteerbaar
         </span>
       </label>
-      {isAvailable && (
+      {adopted && <p className="text-xs text-gray-600">Dit dier is geadopteerd.</p>}
+      {isAvailable && !adopted && (
         <p className="text-xs text-emerald-600">
           Klaar voor adoptie: kan gekozen worden bij een adoptie-aanvraag
         </p>

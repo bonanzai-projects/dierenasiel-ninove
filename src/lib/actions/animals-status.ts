@@ -2,7 +2,9 @@
 
 import { db } from "@/lib/db";
 import { animals, vaccinations } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
+import { isAdopted } from "@/lib/animals/availability";
+import { notAdopted } from "@/lib/queries/adoptable";
 import { requirePermission } from "@/lib/permissions";
 import { logAudit } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
@@ -99,16 +101,22 @@ export async function toggleAdoptionAvailability(
       return { success: false, error: "Dier niet gevonden" };
     }
 
+    if (available && isAdopted(animal)) {
+      return { success: false, error: "Dit dier is al geadopteerd." };
+    }
+
     const [updated] = await db
       .update(animals)
       .set({
         isAvailableForAdoption: available,
         updatedAt: new Date(),
       })
-      .where(eq(animals.id, animalId))
+      .where(and(eq(animals.id, animalId), available ? notAdopted() : undefined))
       .returning();
 
+    if (!updated) return { success: false, error: "De fiche is gewijzigd. Vernieuw de pagina." };
     await logAudit("toggle_adoption_availability", "animal", animalId, animal, updated);
+    revalidatePath("/beheerder/rapporten/adopteren");
     revalidatePath("/beheerder/dieren");
     revalidatePath(`/beheerder/dieren/${animalId}`);
 
@@ -204,6 +212,7 @@ export async function registerOuttake(
     // filtert op adoptedDate IS NOT NULL.
     if (parsed.data.outtakeReason === "adoptie") {
       updateValues.adoptedDate = parsed.data.outtakeDate;
+      updateValues.isAvailableForAdoption = false;
     }
 
     const [updated] = await db
@@ -216,6 +225,7 @@ export async function registerOuttake(
       ? { ...updated, guardOverrideReason: overrideReason }
       : updated;
     await logAudit("register_outtake", "animal", parsed.data.animalId, animal, auditNewValues);
+    revalidatePath("/beheerder/rapporten/adopteren");
     revalidatePath("/beheerder/dieren");
     revalidatePath(`/beheerder/dieren/${parsed.data.animalId}`);
     revalidatePath("/beheerder/dieren/kennel");

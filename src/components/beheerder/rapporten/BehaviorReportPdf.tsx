@@ -48,6 +48,7 @@ interface Props {
   animal: Pick<Animal, "id" | "name" | "species" | "breed" | "dossierNr" | "identificationNr" | "intakeDate">;
   records: BehaviorRecordWithRecorder[];
   caregivers: string[];
+  planned?: string[];
   generatedAt: string;
 }
 
@@ -144,7 +145,7 @@ function MatrixBlock({
   );
 }
 
-export default function BehaviorReportPdf({ animal, records, caregivers, generatedAt }: Props) {
+export default function BehaviorReportPdf({ animal, records, caregivers, planned = [], generatedAt }: Props) {
   const columns = buildBehaviorColumns(records, MIN_COLUMNS);
   const recordsWithNotes = sortBehaviorRecordsAsc(records).filter((r) => r.notes);
 
@@ -176,6 +177,12 @@ export default function BehaviorReportPdf({ animal, records, caregivers, generat
             <Text style={styles.idLabel}>Datum van opname : </Text>
             {formatDateBE(animal.intakeDate)}
           </Text>
+          {planned.length > 0 && (
+            <Text style={styles.idRow}>
+              <Text style={styles.idLabel}>Geplande gedragstesten </Text>
+              {planned.map(formatDateBE).join(" · ")}
+            </Text>
+          )}
           <Text style={styles.idRow}>
             <Text style={styles.idLabel}>
               Na(a)m(en) van de perso(o)n(en) (verzorgers) die het dier verzorgen in het asiel :{" "}

@@ -10,6 +10,7 @@ import KennelSelector from "@/components/beheerder/dieren/KennelSelector";
 import StatusChanger from "@/components/beheerder/dieren/StatusChanger";
 import OuttakeForm from "@/components/beheerder/dieren/OuttakeForm";
 import AdoptionToggle from "@/components/beheerder/dieren/AdoptionToggle";
+import { isAdopted } from "@/lib/animals/availability";
 import NeglectReportSection from "@/components/beheerder/dieren/NeglectReportSection";
 import BehaviorRecordSection from "@/components/beheerder/dieren/BehaviorRecordSection";
 import FeedingPlanSection from "@/components/beheerder/dieren/FeedingPlanSection";
@@ -148,6 +149,7 @@ export default async function DierDetailPage({ params }: Props) {
             <AdoptionToggle
               animalId={animalId}
               isAvailable={animal.isAvailableForAdoption ?? false}
+              adopted={isAdopted(animal)}
             />
           </div>
         </div>
