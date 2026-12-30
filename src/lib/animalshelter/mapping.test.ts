@@ -235,3 +235,8 @@ describe("FIELD_DEFINITIONS — de gedeelde velden (klasse B)", () => {
     expect(veld.remote(rocky)).toContain("<p>");
   });
 });
+
+it("leest opgemaakte tekst precies één keer, zonder styles of scripts", () => {
+  const veld = fieldDefinition("websiteDescription");
+  expect(veld.format("<p>&amp;lt; &amp; &#233;</p><style>body{}</style>")).toBe("&lt; & é");
+});

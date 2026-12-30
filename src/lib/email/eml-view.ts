@@ -1,3 +1,5 @@
+import sanitizeHtml from "sanitize-html";
+
 /**
  * Een geüploade .eml-mail leesbaar maken in de applicatie (Story 10.41).
  *
@@ -20,23 +22,42 @@ export interface InlineAttachment {
   contentBase64: string;
 }
 
-/** Tags die nooit uit een mail mogen komen (inhoud inbegrepen). */
-const FORBIDDEN_WITH_CONTENT = /<(script|iframe|object|embed|applet|form)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
-/** Idem, maar zelfsluitend of zonder afsluitende tag. */
-const FORBIDDEN_STANDALONE = /<\/?(script|iframe|object|embed|applet|form|link|meta|base)\b[^>]*>/gi;
-/** `onclick="…"`, `onerror='…'`, `onload=…` */
-const EVENT_HANDLERS = /\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
-/** `javascript:` / `vbscript:` in href, src, … */
-const SCRIPT_URLS = /(?:javascript|vbscript)\s*:/gi;
-
-/** Maakt de HTML-body van een mail veilig om te tonen. */
+/** Alleen leesbare e-mailopmaak. Laat de HTML-parser ook de attributen controleren. */
 export function sanitizeEmailHtml(html: string): string {
   if (!html) return "";
-  return html
-    .replace(FORBIDDEN_WITH_CONTENT, "")
-    .replace(FORBIDDEN_STANDALONE, "")
-    .replace(EVENT_HANDLERS, "")
-    .replace(SCRIPT_URLS, "#");
+  const color = [/^#[\da-f]{3,8}$/i, /^[a-z]+$/i, /^rgba?\([\d., %]+\)$/i];
+  const size = [/^\d+(?:\.\d+)?(?:px|pt|em|rem|%)?$/i];
+  return sanitizeHtml(html, {
+    allowedTags: [...sanitizeHtml.defaults.allowedTags, "img", "font", "center", "del", "s", "u"],
+    nonTextTags: ["script", "style", "textarea", "option", "noscript", "iframe", "object", "form", "template", "svg", "math"],
+    allowedAttributes: {
+      "*": ["style", "dir", "lang", "title", "align"],
+      a: ["href"],
+      img: ["src", "alt", "width", "height"],
+      td: ["colspan", "rowspan", "width", "height"],
+      th: ["colspan", "rowspan", "scope"],
+      font: ["color", "size", "face"],
+    },
+    allowedSchemes: ["https", "http", "mailto", "tel"],
+    allowedSchemesByTag: { img: ["cid", "https", "http"] },
+    allowProtocolRelative: false,
+    allowedStyles: {
+      "*": {
+        color,
+        "background-color": color,
+        "font-size": size,
+        "font-weight": [/^(?:normal|bold|bolder|lighter|[1-9]00)$/i],
+        "font-style": [/^(?:normal|italic|oblique)$/i],
+        "font-family": [/^[a-z0-9 ,'"-]+$/i],
+        "text-align": [/^(?:left|right|center|justify)$/i],
+        "text-decoration": [/^(?:none|underline|line-through)$/i],
+        "white-space": [/^(?:normal|pre|pre-wrap|pre-line|nowrap)$/i],
+        "line-height": size,
+        width: size,
+        height: size,
+      },
+    },
+  });
 }
 
 /**
@@ -49,14 +70,16 @@ export function inlineCidImages(html: string, attachments: InlineAttachment[] = 
   const byId = new Map<string, InlineAttachment>();
   for (const att of attachments) {
     const id = (att.contentId ?? "").replace(/^<|>$/g, "").trim().toLowerCase();
-    if (id) byId.set(id, att);
+    if (!id || !/^image\/(?:png|jpeg|gif|webp|avif|bmp)$/i.test(att.mimeType ?? "")) continue;
+    if (!/^[a-z0-9+/]+={0,2}$/i.test(att.contentBase64)) continue;
+    byId.set(id, att);
   }
   if (byId.size === 0) return html;
 
   return html.replace(/(["'])cid:([^"']+)\1/gi, (match, quote: string, rawId: string) => {
     const att = byId.get(rawId.trim().toLowerCase());
     if (!att) return match;
-    return `${quote}data:${att.mimeType || "application/octet-stream"};base64,${att.contentBase64}${quote}`;
+    return `${quote}data:${att.mimeType};base64,${att.contentBase64}${quote}`;
   });
 }
 
@@ -139,5 +162,5 @@ export function buildEmailDocument({ html, text, attachments = [] }: EmailBodySo
 
   // `<base target="_blank">`: links uit de mail openen in een nieuw tabblad
   // i.p.v. in het ingesloten kader.
-  return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base target="_blank"><style>${DOCUMENT_STYLES}</style></head><body>${body}</body></html>`;
+  return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src https: http: data:; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><base target="_blank"><style>${DOCUMENT_STYLES}</style></head><body>${body}</body></html>`;
 }
