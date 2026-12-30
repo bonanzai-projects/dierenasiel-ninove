@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   createCageAction,
@@ -210,10 +210,12 @@ function CageRow({
 
   // Synchroniseer de lokale state als de cage van buiten wijzigt
   // (bv. router.refresh na save).
-  useEffect(() => {
+  const [saved, setSaved] = useState({ code: cage.code, notes: cage.notes });
+  if (saved.code !== cage.code || saved.notes !== cage.notes) {
+    setSaved({ code: cage.code, notes: cage.notes });
     setCode(cage.code);
     setNotes(cage.notes ?? "");
-  }, [cage.code, cage.notes]);
+  }
 
   function handleSave() {
     onSetEditError(null);

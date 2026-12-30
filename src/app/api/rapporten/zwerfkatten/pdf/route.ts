@@ -91,7 +91,6 @@ export async function GET(request: NextRequest) {
       day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
     });
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const element = createElement(StrayCatCampaignsPdf, {
       campaigns,
       stats,
@@ -100,7 +99,7 @@ export async function GET(request: NextRequest) {
       dateTo,
       logoUrl: logoDataUrl,
       generatedAt,
-    }) as any;
+    }) as Parameters<typeof renderToBuffer>[0];
     const buffer = await renderToBuffer(element);
 
     const dateStr = new Date().toISOString().split("T")[0];

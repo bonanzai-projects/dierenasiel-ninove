@@ -38,13 +38,12 @@ const records: BehaviorRecordWithRecorder[] = [
 ];
 
 async function render(recs: BehaviorRecordWithRecorder[], caregivers: string[]) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const element = createElement(BehaviorReportPdf, {
     animal,
     records: recs,
     caregivers,
     generatedAt: "8 juni 2026",
-  }) as any;
+  }) as Parameters<typeof renderToBuffer>[0];
   return renderToBuffer(element);
 }
 

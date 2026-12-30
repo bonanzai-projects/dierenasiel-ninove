@@ -189,7 +189,7 @@ export default function AdoptionCandidateList({ candidates, activeCategory }: Pr
     }
   };
 
-  const SortIcon = ({ column }: { column: SortKey }) => {
+  const sortIcon = (column: SortKey) => {
     if (sortKey !== column) return <span className="ml-1 text-gray-300">&#8597;</span>;
     return <span className="ml-1">{sortDir === "asc" ? "\u25B2" : "\u25BC"}</span>;
   };
@@ -251,16 +251,16 @@ export default function AdoptionCandidateList({ candidates, activeCategory }: Pr
             <thead>
               <tr className="border-b border-gray-200 bg-gray-50 text-left text-xs font-medium text-gray-500">
                 <th className="cursor-pointer select-none px-3 py-3 hover:text-gray-700" onClick={() => toggleSort("naam")}>
-                  Naam<SortIcon column="naam" />
+                  Naam{sortIcon("naam")}
                 </th>
                 <th className="cursor-pointer select-none px-3 py-3 hover:text-gray-700" onClick={() => toggleSort("dier")}>
-                  Dier<SortIcon column="dier" />
+                  Dier{sortIcon("dier")}
                 </th>
                 <th className="cursor-pointer select-none px-3 py-3 hover:text-gray-700" onClick={() => toggleSort("beoordeling")}>
-                  Beoordeling<SortIcon column="beoordeling" />
+                  Beoordeling{sortIcon("beoordeling")}
                 </th>
                 <th className="cursor-pointer select-none px-3 py-3 hover:text-gray-700" onClick={() => toggleSort("datum")}>
-                  Datum<SortIcon column="datum" />
+                  Datum{sortIcon("datum")}
                 </th>
                 <th className="px-3 py-3"></th>
               </tr>

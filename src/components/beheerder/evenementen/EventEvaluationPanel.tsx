@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   saveEventEvaluation,
@@ -40,15 +40,16 @@ export default function EventEvaluationPanel({
   canWrite,
 }: Props) {
   const router = useRouter();
-  const [state, formAction, isPending] = useActionState(saveEventEvaluation, null);
   const [bewerkt, setBewerkt] = useState(false);
 
-  useEffect(() => {
-    if (state?.success) {
+  const [state, formAction, isPending] = useActionState(async (previous: Parameters<typeof saveEventEvaluation>[0], data: FormData) => {
+    const result = await saveEventEvaluation(previous, data);
+    if (result?.success) {
       router.refresh();
       setBewerkt(false);
     }
-  }, [state, router]);
+    return result;
+  }, null);
 
   const cijfers = evaluationFigures({
     costs,

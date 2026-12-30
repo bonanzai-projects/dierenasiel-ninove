@@ -38,7 +38,8 @@ describe("walkBookingSchema", () => {
   });
 
   it("defaults remarks to empty string when omitted", () => {
-    const { remarks, ...noRemarks } = validInput;
+    const noRemarks: Partial<typeof validInput> = { ...validInput };
+    delete noRemarks.remarks;
     const result = walkBookingSchema.safeParse(noRemarks);
     expect(result.success).toBe(true);
     if (result.success) {

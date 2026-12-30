@@ -7,12 +7,6 @@ interface BehaviorRecordListProps {
   onEdit?: (record: BehaviorRecordWithRecorder) => void;
 }
 
-function formatBool(val: unknown): string {
-  if (val === true) return "Ja";
-  if (val === false) return "Nee";
-  return "—";
-}
-
 function BoolBadge({ val }: { val: unknown }) {
   if (val === true) {
     return <span className="inline-block rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">Ja</span>;

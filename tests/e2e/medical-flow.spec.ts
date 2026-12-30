@@ -57,13 +57,12 @@ test.describe.serial(
   "Medicatie voorschrijven en afvinken @p1 @medical",
   () => {
     let animalName: string;
-    let detailUrl: string;
 
     test("T09a: medicatie voorschrijven @p1 @medical", async ({ page }) => {
       // Create a dog via intake
       const animal = await createDogViaIntake(page);
       animalName = animal.name;
-      detailUrl = await navigateToDetail(page, animal.name);
+      await navigateToDetail(page, animal.name);
 
       // Expand "Medische fiche" collapsible section
       await expandMedischeFiche(page);

@@ -43,7 +43,11 @@ export default function InspectionReportForm({ shelterAnimals, defaultVetName, d
     const vetName = gekozen ? gekozen.name : ((formData.get("vetName") as string) ?? "");
     const recommendations = (formData.get("recommendations") as string) || undefined;
 
-    const stripKey = <T extends { _key: number }>(arr: T[]) => arr.map(({ _key, ...rest }) => rest);
+    const stripKey = <T extends { _key: number }>(arr: T[]) => arr.map((row) => {
+      const copy: Partial<T> = { ...row };
+      delete copy._key;
+      return copy;
+    });
     const payload = { visitDate, vetName, veterinarianId, animalsTreated: stripKey(treated), animalsEuthanized: stripKey(euthanized), abnormalBehavior: stripKey(abnormal), recommendations };
     const fd = new FormData();
     fd.append("json", JSON.stringify(payload));

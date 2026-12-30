@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useActionState, useState, useCallback } from "react";
 import { submitSurrenderRequest } from "@/lib/actions/surrender";
 import type { SurrenderResult } from "@/lib/actions/surrender";
@@ -238,10 +240,7 @@ export default function SurrenderForm() {
     });
   }, []);
 
-  const submitAction = async (
-    _prev: SurrenderResult | null,
-    _formData: FormData,
-  ): Promise<SurrenderResult> => {
+  const submitAction = async (): Promise<SurrenderResult> => {
     const newErrors: Record<string, string> = {};
 
     // Validate base fields
@@ -328,12 +327,12 @@ export default function SurrenderForm() {
             dieren. Bedankt voor je geduld.
           </p>
         </div>
-        <a
+        <Link
           href="/"
           className="mt-6 inline-block rounded-lg bg-[#1b4332] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#2d6a4f]"
         >
           Terug naar startpagina
-        </a>
+        </Link>
       </div>
     );
   }

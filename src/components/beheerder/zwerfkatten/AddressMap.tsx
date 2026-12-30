@@ -39,23 +39,22 @@ export default function AddressMap({
   const [settled, setSettled] = useState({ address, municipality });
 
   useEffect(() => {
-    if (debounceMs <= 0) {
-      setSettled({ address, municipality });
-      return;
-    }
+    if (debounceMs <= 0) return;
     const timer = setTimeout(() => setSettled({ address, municipality }), debounceMs);
     return () => clearTimeout(timer);
   }, [address, municipality, debounceMs]);
+
+  const location = debounceMs <= 0 ? { address, municipality } : settled;
 
   // Bewaarde coördinaten gaan vóór: dan hoeft Google niets meer op te zoeken.
   const coords = lookup?.lat && lookup?.lng ? `${lookup.lat},${lookup.lng}` : null;
 
   const embedUrl = coords
     ? `https://maps.google.com/maps?q=${encodeURIComponent(coords)}&hl=nl&z=17&output=embed`
-    : buildMapEmbedUrl(settled);
+    : buildMapEmbedUrl(location);
   const linkUrl = coords
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coords)}`
-    : buildMapLinkUrl(settled);
+    : buildMapLinkUrl(location);
 
   return (
     <div className={className}>

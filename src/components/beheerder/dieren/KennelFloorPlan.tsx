@@ -165,9 +165,7 @@ function KennelTile({ kennel, count, animals, isEditing, isSelected, isHighlight
   }, [photos.length]);
 
   // Reset bij animals-array wijziging om out-of-bounds te vermijden.
-  useEffect(() => {
-    if (photoIndex >= photos.length) setPhotoIndex(0);
-  }, [photos.length, photoIndex]);
+  if (photoIndex > 0 && photoIndex >= photos.length) setPhotoIndex(0);
 
   const hasPhoto = photos.length > 0;
   const currentPhoto = photos[photoIndex];

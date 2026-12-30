@@ -19,11 +19,9 @@ vi.mock("@/lib/auth/shared-limit", () => ({
 }));
 
 // Mock database
-const mockSelect = vi.fn();
 const mockFrom = vi.fn();
 const mockWhere = vi.fn();
 const mockLimit = vi.fn();
-const mockUpdate = vi.fn();
 const mockSet = vi.fn();
 const mockUpdateWhere = vi.fn();
 

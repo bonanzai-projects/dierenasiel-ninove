@@ -58,7 +58,7 @@ export default function EventCostsPanel({ eventId, lines, canWrite, suppliers = 
     });
   }
 
-  function Blok({
+  function renderBlok({
     kind,
     titel,
     lijnen,
@@ -244,20 +244,20 @@ export default function EventCostsPanel({ eventId, lines, canWrite, suppliers = 
       {fout && <p className="mt-2 text-sm text-red-600">{fout}</p>}
 
       <div className="mt-3 space-y-5">
-        <Blok
-          kind="kost"
-          titel="Kosten"
-          lijnen={kosten as EventCostRow[]}
-          totaal={totalen.kosten}
-          knop="+ Kostenlijn toevoegen"
-        />
-        <Blok
-          kind="opbrengst"
-          titel="Opbrengsten"
-          lijnen={opbrengsten as EventCostRow[]}
-          totaal={totalen.opbrengsten}
-          knop="+ Opbrengst toevoegen"
-        />
+        {renderBlok({
+          kind: "kost",
+          titel: "Kosten",
+          lijnen: kosten as EventCostRow[],
+          totaal: totalen.kosten,
+          knop: "+ Kostenlijn toevoegen",
+        })}
+        {renderBlok({
+          kind: "opbrengst",
+          titel: "Opbrengsten",
+          lijnen: opbrengsten as EventCostRow[],
+          totaal: totalen.opbrengsten,
+          knop: "+ Opbrengst toevoegen",
+        })}
       </div>
     </section>
   );

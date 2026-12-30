@@ -17,7 +17,6 @@ interface LoginFormProps {
 }
 
 export default function LoginForm({
-  onGuestLogin,
   setupKey, needsCode,
   onCredentialLogin,
   isLoading,

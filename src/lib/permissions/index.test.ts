@@ -29,7 +29,7 @@ describe("hasPermission", () => {
   });
 
   it("returns false for unknown permission", () => {
-    expect(hasPermission("beheerder", "nonexistent:action" as any)).toBe(
+    expect(hasPermission("beheerder", "nonexistent:action" as Parameters<typeof hasPermission>[1])).toBe(
       false
     );
   });

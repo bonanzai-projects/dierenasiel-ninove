@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { adoptionCandidates, animals } from "@/lib/db/schema";
-import { eq, desc, isNull, or, and, sql } from "drizzle-orm";
+import { eq, desc, isNull, or, and } from "drizzle-orm";
 import type { AdoptionCandidate } from "@/types";
 
 export type AdoptionCandidateWithAnimal = AdoptionCandidate & { animalName: string | null };

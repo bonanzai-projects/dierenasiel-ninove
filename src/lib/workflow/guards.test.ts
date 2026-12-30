@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import {
   evaluateGuards,
   evaluateCatOutgoingGuards,
-  type GuardWarning,
   type GuardContext,
 } from "./guards";
 

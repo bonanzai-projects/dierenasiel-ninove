@@ -3,7 +3,6 @@ import {
   generateAutoActions,
   executeAutoActions,
   type AutoActionContext,
-  type AutoActionResult,
 } from "./auto-actions";
 
 const { mockInsertValues, mockInsert } = vi.hoisted(() => {

@@ -7,9 +7,14 @@ const { mockDb, mockSelect, mockFrom, mockWhere, mockOrderBy, mockLimit, mockOff
   // Drizzle queries are thenable — make each step awaitable
   const mockOffset = vi.fn(async () => mockData);
   const mockLimit = vi.fn(() => ({ offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockData).then(res) }));
-  const mockOrderBy = vi.fn(() => ({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockData).then(res) }));
+  type Ordered = {
+    limit?: typeof mockLimit;
+    offset?: typeof mockOffset;
+    then: (resolve: (v: unknown) => void, reject: (error: Error) => void) => Promise<unknown>;
+  };
+  const mockOrderBy = vi.fn<() => Ordered>(() => ({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockData).then(res) }));
   const mockGroupBy = vi.fn(() => ({ orderBy: mockOrderBy, then: (res: (v: unknown) => void) => Promise.resolve(mockData).then(res) }));
-  const mockWhere = vi.fn(() => ({ orderBy: mockOrderBy, groupBy: mockGroupBy, limit: mockLimit, then: (res: (v: unknown) => void) => Promise.resolve(mockData).then(res) }));
+  const mockWhere = vi.fn<() => { orderBy: typeof mockOrderBy; groupBy?: typeof mockGroupBy; limit?: typeof mockLimit; then?: Ordered["then"] }>(() => ({ orderBy: mockOrderBy, groupBy: mockGroupBy, limit: mockLimit, then: (res: (v: unknown) => void) => Promise.resolve(mockData).then(res) }));
   const mockLeftJoin = vi.fn(() => ({ where: mockWhere, orderBy: mockOrderBy, groupBy: mockGroupBy, leftJoin: mockLeftJoin as ReturnType<typeof vi.fn> }));
   const mockInnerJoin = vi.fn(() => ({ where: mockWhere, orderBy: mockOrderBy, innerJoin: mockInnerJoin as ReturnType<typeof vi.fn>, groupBy: mockGroupBy }));
   const mockFrom = vi.fn(() => ({ where: mockWhere, orderBy: mockOrderBy, innerJoin: mockInnerJoin, leftJoin: mockLeftJoin }));
@@ -211,8 +216,7 @@ describe("getAnimalReport", () => {
     vi.clearAllMocks();
     setMockData(mockAnimals);
     mockOffset.mockImplementation(async () => mockAnimals);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockAnimals).then(res) } as any);
+    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockAnimals).then(res) });
     mockWhere.mockReturnValue({ orderBy: mockOrderBy, groupBy: mockGroupBy, limit: mockLimit, then: (res: (v: unknown) => void) => Promise.resolve(mockAnimals).then(res) });
     mockLimit.mockReturnValue({ offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockAnimals).then(res) });
     mockFrom.mockReturnValue({ where: mockWhere, orderBy: mockOrderBy, innerJoin: mockInnerJoin, leftJoin: mockLeftJoin });
@@ -284,12 +288,11 @@ describe("getAnimalReport", () => {
 
   it("returns empty array on database error", async () => {
     // Non-paginated path awaits orderBy directly (thenable)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mockOrderBy.mockReturnValue({
       limit: mockLimit,
       offset: mockOffset,
       then: (_res: unknown, rej: (e: Error) => void) => Promise.reject(new Error("DB error")).catch(rej),
-    } as any);
+    });
 
     const result = await getAnimalReport({});
 
@@ -306,10 +309,8 @@ const mockBehaviorRecords = [
 describe("getBehaviorReportByAnimalId", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    mockOrderBy.mockReturnValue({ then: (res: (v: unknown) => void) => Promise.resolve(mockBehaviorRecords).then(res) } as any);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    mockWhere.mockReturnValue({ orderBy: mockOrderBy } as any);
+    mockOrderBy.mockReturnValue({ then: (res: (v: unknown) => void) => Promise.resolve(mockBehaviorRecords).then(res) });
+    mockWhere.mockReturnValue({ orderBy: mockOrderBy });
     // Story 10.54: de query joint nu users voor de naam van wie de fiche invulde.
     mockLeftJoin.mockReturnValue({ where: mockWhere, orderBy: mockOrderBy, groupBy: mockGroupBy, leftJoin: mockLeftJoin });
     mockFrom.mockReturnValue({ where: mockWhere, orderBy: mockOrderBy, innerJoin: mockInnerJoin, leftJoin: mockLeftJoin });
@@ -325,8 +326,7 @@ describe("getBehaviorReportByAnimalId", () => {
   });
 
   it("returns empty array on database error", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    mockOrderBy.mockReturnValue({ then: (_res: unknown, rej: (e: Error) => void) => Promise.reject(new Error("DB error")).catch(rej) } as any);
+    mockOrderBy.mockReturnValue({ then: (_res: unknown, rej: (e: Error) => void) => Promise.reject(new Error("DB error")).catch(rej) });
 
     const result = await getBehaviorReportByAnimalId(1);
 
@@ -346,8 +346,7 @@ describe("getVetVisitsReport", () => {
     vi.clearAllMocks();
     setMockData(mockVetVisitRows);
     mockOffset.mockImplementation(async () => mockVetVisitRows);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockVetVisitRows).then(res) } as any);
+    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockVetVisitRows).then(res) });
     mockWhere.mockReturnValue({ orderBy: mockOrderBy, groupBy: mockGroupBy, limit: mockLimit, then: (res: (v: unknown) => void) => Promise.resolve(mockVetVisitRows).then(res) });
     mockLimit.mockReturnValue({ offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockVetVisitRows).then(res) });
     mockInnerJoin.mockReturnValue({ where: mockWhere, orderBy: mockOrderBy, innerJoin: mockInnerJoin, groupBy: mockGroupBy });
@@ -404,12 +403,11 @@ describe("getVetVisitsReport", () => {
   });
 
   it("returns empty array on database error", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mockOrderBy.mockReturnValue({
       limit: mockLimit,
       offset: mockOffset,
       then: (_res: unknown, rej: (e: Error) => void) => Promise.reject(new Error("DB error")).catch(rej),
-    } as any);
+    });
 
     const result = await getVetVisitsReport({});
 
@@ -430,8 +428,7 @@ describe("getMedicationReport", () => {
     vi.clearAllMocks();
     setMockData(mockMedicationRows);
     mockOffset.mockImplementation(async () => mockMedicationRows);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockMedicationRows).then(res) } as any);
+    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockMedicationRows).then(res) });
     mockWhere.mockReturnValue({ orderBy: mockOrderBy, groupBy: mockGroupBy, limit: mockLimit, then: (res: (v: unknown) => void) => Promise.resolve(mockMedicationRows).then(res) });
     mockLimit.mockReturnValue({ offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockMedicationRows).then(res) });
     mockInnerJoin.mockReturnValue({ where: mockWhere, orderBy: mockOrderBy, innerJoin: mockInnerJoin, groupBy: mockGroupBy });
@@ -470,12 +467,11 @@ describe("getMedicationReport", () => {
   });
 
   it("returns empty array on database error", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mockOrderBy.mockReturnValue({
       limit: mockLimit,
       offset: mockOffset,
       then: (_res: unknown, rej: (e: Error) => void) => Promise.reject(new Error("DB error")).catch(rej),
-    } as any);
+    });
 
     const result = await getMedicationReport({});
 
@@ -496,8 +492,7 @@ describe("getVetInspectionReportsFiltered", () => {
     vi.clearAllMocks();
     setMockData(mockInspectionReports);
     mockOffset.mockImplementation(async () => mockInspectionReports);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockInspectionReports).then(res) } as any);
+    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockInspectionReports).then(res) });
     mockWhere.mockReturnValue({ orderBy: mockOrderBy, groupBy: mockGroupBy, limit: mockLimit, then: (res: (v: unknown) => void) => Promise.resolve(mockInspectionReports).then(res) });
     mockLimit.mockReturnValue({ offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockInspectionReports).then(res) });
     mockFrom.mockReturnValue({ where: mockWhere, orderBy: mockOrderBy, innerJoin: mockInnerJoin, leftJoin: mockLeftJoin });
@@ -544,12 +539,11 @@ describe("getVetInspectionReportsFiltered", () => {
   });
 
   it("returns empty array on database error", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mockOrderBy.mockReturnValue({
       limit: mockLimit,
       offset: mockOffset,
       then: (_res: unknown, rej: (e: Error) => void) => Promise.reject(new Error("DB error")).catch(rej),
-    } as any);
+    });
 
     const result = await getVetInspectionReportsFiltered({});
 
@@ -570,8 +564,7 @@ describe("getAdoptionContractsReport", () => {
     vi.clearAllMocks();
     setMockData(mockContractRows);
     mockOffset.mockImplementation(async () => mockContractRows);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockContractRows).then(res) } as any);
+    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockContractRows).then(res) });
     mockWhere.mockReturnValue({ orderBy: mockOrderBy, groupBy: mockGroupBy, limit: mockLimit, then: (res: (v: unknown) => void) => Promise.resolve(mockContractRows).then(res) });
     mockLimit.mockReturnValue({ offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockContractRows).then(res) });
     mockInnerJoin.mockReturnValue({ where: mockWhere, orderBy: mockOrderBy, innerJoin: mockInnerJoin, groupBy: mockGroupBy });
@@ -628,12 +621,11 @@ describe("getAdoptionContractsReport", () => {
   });
 
   it("returns empty array on database error", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mockOrderBy.mockReturnValue({
       limit: mockLimit,
       offset: mockOffset,
       then: (_res: unknown, rej: (e: Error) => void) => Promise.reject(new Error("DB error")).catch(rej),
-    } as any);
+    });
 
     const result = await getAdoptionContractsReport({});
 
@@ -654,8 +646,7 @@ describe("getAdoptableAnimalsReport", () => {
     vi.clearAllMocks();
     setMockData(mockAdoptableAnimals);
     mockOffset.mockImplementation(async () => mockAdoptableAnimals);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockAdoptableAnimals).then(res) } as any);
+    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockAdoptableAnimals).then(res) });
     mockWhere.mockReturnValue({ orderBy: mockOrderBy, groupBy: mockGroupBy, limit: mockLimit, then: (res: (v: unknown) => void) => Promise.resolve(mockAdoptableAnimals).then(res) });
     mockLimit.mockReturnValue({ offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockAdoptableAnimals).then(res) });
     mockFrom.mockReturnValue({ where: mockWhere, orderBy: mockOrderBy, innerJoin: mockInnerJoin, leftJoin: mockLeftJoin });
@@ -690,12 +681,11 @@ describe("getAdoptableAnimalsReport", () => {
   });
 
   it("returns empty array on database error", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mockOrderBy.mockReturnValue({
       limit: mockLimit,
       offset: mockOffset,
       then: (_res: unknown, rej: (e: Error) => void) => Promise.reject(new Error("DB error")).catch(rej),
-    } as any);
+    });
 
     const result = await getAdoptableAnimalsReport({});
 
@@ -716,8 +706,7 @@ describe("getWebsitePublicationReport", () => {
     vi.clearAllMocks();
     setMockData(mockWebsiteAnimals);
     mockOffset.mockImplementation(async () => mockWebsiteAnimals);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockWebsiteAnimals).then(res) } as any);
+    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockWebsiteAnimals).then(res) });
     mockWhere.mockReturnValue({ orderBy: mockOrderBy, groupBy: mockGroupBy, limit: mockLimit, then: (res: (v: unknown) => void) => Promise.resolve(mockWebsiteAnimals).then(res) });
     mockLimit.mockReturnValue({ offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockWebsiteAnimals).then(res) });
     mockFrom.mockReturnValue({ where: mockWhere, orderBy: mockOrderBy, innerJoin: mockInnerJoin, leftJoin: mockLeftJoin });
@@ -743,12 +732,11 @@ describe("getWebsitePublicationReport", () => {
   });
 
   it("returns empty array on database error", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mockOrderBy.mockReturnValue({
       limit: mockLimit,
       offset: mockOffset,
       then: (_res: unknown, rej: (e: Error) => void) => Promise.reject(new Error("DB error")).catch(rej),
-    } as any);
+    });
 
     const result = await getWebsitePublicationReport({});
 
@@ -769,8 +757,7 @@ describe("getKennelOccupancyReport", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     setMockData(mockKennelOccupancy);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    mockOrderBy.mockReturnValue({ then: (res: (v: unknown) => void) => Promise.resolve(mockKennelOccupancy).then(res) } as any);
+    mockOrderBy.mockReturnValue({ then: (res: (v: unknown) => void) => Promise.resolve(mockKennelOccupancy).then(res) });
     mockGroupBy.mockReturnValue({ orderBy: mockOrderBy, then: (res: (v: unknown) => void) => Promise.resolve(mockKennelOccupancy).then(res) });
     mockWhere.mockReturnValue({ orderBy: mockOrderBy, groupBy: mockGroupBy, limit: mockLimit, then: (res: (v: unknown) => void) => Promise.resolve(mockKennelOccupancy).then(res) });
     mockLeftJoin.mockReturnValue({ where: mockWhere, orderBy: mockOrderBy, groupBy: mockGroupBy, leftJoin: mockLeftJoin });
@@ -813,10 +800,9 @@ describe("getKennelOccupancyReport", () => {
   });
 
   it("returns empty array on database error", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mockOrderBy.mockReturnValue({
       then: (_res: unknown, rej: (e: Error) => void) => Promise.reject(new Error("DB error")).catch(rej),
-    } as any);
+    });
 
     const result = await getKennelOccupancyReport({});
 
@@ -837,8 +823,7 @@ describe("getIBNDossiersReport", () => {
     vi.clearAllMocks();
     setMockData(mockIBNDossiers);
     mockOffset.mockImplementation(async () => mockIBNDossiers);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockIBNDossiers).then(res) } as any);
+    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockIBNDossiers).then(res) });
     mockWhere.mockReturnValue({ orderBy: mockOrderBy, groupBy: mockGroupBy, limit: mockLimit, then: (res: (v: unknown) => void) => Promise.resolve(mockIBNDossiers).then(res) });
     mockLimit.mockReturnValue({ offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockIBNDossiers).then(res) });
     mockFrom.mockReturnValue({ where: mockWhere, orderBy: mockOrderBy, innerJoin: mockInnerJoin, leftJoin: mockLeftJoin });
@@ -899,12 +884,11 @@ describe("getIBNDossiersReport", () => {
   });
 
   it("returns empty array on database error", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mockOrderBy.mockReturnValue({
       limit: mockLimit,
       offset: mockOffset,
       then: (_res: unknown, rej: (e: Error) => void) => Promise.reject(new Error("DB error")).catch(rej),
-    } as any);
+    });
 
     const result = await getIBNDossiersReport({});
 
@@ -925,8 +909,7 @@ describe("getWalkActivityReport", () => {
     vi.clearAllMocks();
     setMockData(mockWalkRows);
     mockOffset.mockImplementation(async () => mockWalkRows);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockWalkRows).then(res) } as any);
+    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockWalkRows).then(res) });
     mockWhere.mockReturnValue({ orderBy: mockOrderBy, groupBy: mockGroupBy, limit: mockLimit, then: (res: (v: unknown) => void) => Promise.resolve(mockWalkRows).then(res) });
     mockLimit.mockReturnValue({ offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockWalkRows).then(res) });
     mockFrom.mockReturnValue({ where: mockWhere, orderBy: mockOrderBy, innerJoin: mockInnerJoin, leftJoin: mockLeftJoin });
@@ -993,12 +976,11 @@ describe("getWalkActivityReport", () => {
   });
 
   it("returns empty array on database error", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mockOrderBy.mockReturnValue({
       limit: mockLimit,
       offset: mockOffset,
       then: (_res: unknown, rej: (e: Error) => void) => Promise.reject(new Error("DB error")).catch(rej),
-    } as any);
+    });
 
     const result = await getWalkActivityReport({});
 
@@ -1019,8 +1001,7 @@ describe("getWalkerAnimalPairingsReport", () => {
     vi.clearAllMocks();
     setMockData(mockPairingRows);
     mockOffset.mockImplementation(async () => mockPairingRows);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockPairingRows).then(res) } as any);
+    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockPairingRows).then(res) });
     mockGroupBy.mockReturnValue({ orderBy: mockOrderBy, then: (res: (v: unknown) => void) => Promise.resolve(mockPairingRows).then(res) });
     mockWhere.mockReturnValue({ orderBy: mockOrderBy, groupBy: mockGroupBy, limit: mockLimit, then: (res: (v: unknown) => void) => Promise.resolve(mockPairingRows).then(res) });
     mockFrom.mockReturnValue({ where: mockWhere, orderBy: mockOrderBy, innerJoin: mockInnerJoin, leftJoin: mockLeftJoin });
@@ -1069,12 +1050,11 @@ describe("getWalkerAnimalPairingsReport", () => {
   });
 
   it("returns empty array on database error", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mockOrderBy.mockReturnValue({
       limit: mockLimit,
       offset: mockOffset,
       then: (_res: unknown, rej: (e: Error) => void) => Promise.reject(new Error("DB error")).catch(rej),
-    } as any);
+    });
 
     const result = await getWalkerAnimalPairingsReport({});
 
@@ -1096,8 +1076,7 @@ describe("getWorkflowOverviewReport", () => {
     vi.clearAllMocks();
     setMockData(mockWorkflowRows);
     mockOffset.mockImplementation(async () => mockWorkflowRows);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockWorkflowRows).then(res) } as any);
+    mockOrderBy.mockReturnValue({ limit: mockLimit, offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockWorkflowRows).then(res) });
     mockWhere.mockReturnValue({ orderBy: mockOrderBy, groupBy: mockGroupBy, limit: mockLimit, then: (res: (v: unknown) => void) => Promise.resolve(mockWorkflowRows).then(res) });
     mockLimit.mockReturnValue({ offset: mockOffset, then: (res: (v: unknown) => void) => Promise.resolve(mockWorkflowRows).then(res) });
     mockFrom.mockReturnValue({ where: mockWhere, orderBy: mockOrderBy, innerJoin: mockInnerJoin, leftJoin: mockLeftJoin });
@@ -1154,12 +1133,11 @@ describe("getWorkflowOverviewReport", () => {
   });
 
   it("returns empty array on database error", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mockOrderBy.mockReturnValue({
       limit: mockLimit,
       offset: mockOffset,
       then: (_res: unknown, rej: (e: Error) => void) => Promise.reject(new Error("DB error")).catch(rej),
-    } as any);
+    });
 
     const result = await getWorkflowOverviewReport({});
 

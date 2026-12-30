@@ -37,9 +37,8 @@ function mockFetchOk() {
   }) as unknown as typeof fetch;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function renderList(props: any = {}) {
-  return render(<CampaignEmailAttachments campaignId={3} attachments={attachments as any} {...props} />);
+function renderList() {
+  return render(<CampaignEmailAttachments campaignId={3} attachments={attachments} />);
 }
 
 describe("CampaignEmailAttachments — mail bekijken in de app (Story 10.41)", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, type RefObject, type TextareaHTMLAttributes } from "react";
+import { useLayoutEffect, type RefObject, type TextareaHTMLAttributes } from "react";
 
 /**
  * Story 10.33: een tekstvak dat meegroeit met zijn inhoud.
@@ -23,12 +23,7 @@ type Props = TextareaHTMLAttributes<HTMLTextAreaElement> & {
 };
 
 export default function AutoGrowTextarea({ ref, onInput, style, ...props }: Props) {
-  // useLayoutEffect zodat de begin-hoogte klopt vóór de eerste verf-beurt;
-  // op de server bestaat die hook niet, vandaar de terugval.
-  const useIsomorphicLayoutEffect =
-    typeof window === "undefined" ? useEffect : useLayoutEffect;
-
-  useIsomorphicLayoutEffect(() => {
+  useLayoutEffect(() => {
     autoGrow(ref?.current);
   }, [ref, props.defaultValue]);
 

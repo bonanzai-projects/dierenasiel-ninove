@@ -46,7 +46,8 @@ describe("animalShelterAnimalSchema — op echte data", () => {
   });
 
   it("weigert een record zonder id of zonder categorie", () => {
-    const { id: _id, ...zonderId } = rocky;
+    const zonderId: Partial<typeof rocky> = { ...rocky };
+    delete zonderId.id;
     expect(() => animalShelterAnimalSchema.parse(zonderId)).toThrow();
     expect(() => animalShelterAnimalSchema.parse({ ...rocky, categorie: "birds" })).toThrow();
   });

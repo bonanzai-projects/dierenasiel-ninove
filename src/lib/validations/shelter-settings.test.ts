@@ -3,7 +3,6 @@ import {
   shelterSettingKeySchema,
   shelterSettingValueSchema,
   SHELTER_SETTING_KEYS,
-  type WorkflowSettings,
 } from "./shelter-settings";
 
 describe("SHELTER_SETTING_KEYS", () => {

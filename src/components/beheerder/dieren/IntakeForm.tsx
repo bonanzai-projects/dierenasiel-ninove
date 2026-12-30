@@ -26,7 +26,6 @@ const INPUT_NORMAL = `${INPUT_BASE} border-gray-300 focus:border-emerald-500 foc
 const INPUT_ERROR = `${INPUT_BASE} border-red-500 focus:border-red-500 focus:ring-red-500`;
 
 export default function IntakeForm() {
-  const [state, formAction, isPending] = useActionState(createAnimalIntake, null);
   const [species, setSpecies] = useState("");
   const [intakeReason, setIntakeReason] = useState("");
   const [isPickedUp, setIsPickedUp] = useState(false);
@@ -36,15 +35,17 @@ export default function IntakeForm() {
   const isNeutered = neuteredChoice === "true";
   const formRef = useRef<HTMLFormElement>(null);
 
-  useEffect(() => {
-    if (state?.success) {
+  const [state, formAction, isPending] = useActionState(async (previous: Parameters<typeof createAnimalIntake>[0], data: FormData) => {
+    const result = await createAnimalIntake(previous, data);
+    if (result?.success) {
       formRef.current?.reset();
       setSpecies("");
       setIntakeReason("");
       setIsPickedUp(false);
       setNeuteredChoice("onbekend");
     }
-  }, [state]);
+    return result;
+  }, null);
 
   const fieldErrors = state && !state.success ? state.fieldErrors : undefined;
   const globalError = state && !state.success ? state.error : undefined;

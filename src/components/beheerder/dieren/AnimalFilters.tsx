@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import { INTAKE_REASONS } from "@/lib/constants";
 
 const SPECIES_OPTIONS = [
@@ -32,10 +32,12 @@ export default function AnimalFilters() {
   const [searchValue, setSearchValue] = useState(searchParams.get("zoek") ?? "");
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(null);
 
-  // Sync search input when URL changes externally (e.g. reset)
-  useEffect(() => {
-    setSearchValue(searchParams.get("zoek") ?? "");
-  }, [searchParams]);
+  const query = searchParams.get("zoek") ?? "";
+  const [previousQuery, setPreviousQuery] = useState(query);
+  if (previousQuery !== query) {
+    setPreviousQuery(query);
+    setSearchValue(query);
+  }
 
   function updateParam(key: string, value: string) {
     const params = new URLSearchParams(searchParams.toString());

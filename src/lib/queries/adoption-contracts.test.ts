@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const { mockSelectLimit, mockSelectWhere, mockSelectFrom } = vi.hoisted(() => {
+const { mockSelectLimit, mockSelectFrom } = vi.hoisted(() => {
   const mockSelectLimit = vi.fn();
   const mockSelectWhere = vi.fn().mockReturnValue({ limit: mockSelectLimit });
   const mockSelectFrom = vi.fn().mockReturnValue({ where: mockSelectWhere });

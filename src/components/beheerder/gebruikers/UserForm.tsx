@@ -58,18 +58,26 @@ function InviteLinkFallback({ url }: { url: string }) {
 
 export default function UserForm({ editUser, onClose }: Props) {
   const isEdit = !!editUser;
-  const [state, formAction, isPending] = useActionState(
-    isEdit ? updateUser : createUser,
-    null,
-  );
   const [inviteState, inviteAction, invitePending] = useActionState(sendUserInvite, null);
   const formRef = useRef<HTMLFormElement>(null);
-  const prevStateRef = useRef(state);
   // Enkel om de samenvatting onder het keuzelijstje te tonen — het veld zelf
   // blijft uncontrolled, zodat de herstel-useEffect hieronder blijft werken.
   const [gekozenRol, setGekozenRol] = useState(editUser?.role ?? "");
+  const saveUser = isEdit ? updateUser : createUser;
+  const [state, formAction, isPending] = useActionState(
+    async (previous: Parameters<typeof saveUser>[0], data: FormData) => {
+      const result = await saveUser(previous, data);
+      if (result && !result.success && result.values?.role !== undefined) {
+        setGekozenRol(result.values.role);
+      }
+      return result;
+    },
+    null,
+  );
+  const prevStateRef = useRef(state);
   const [skipInvite, setSkipInvite] = useState(false);
 
+  const submitted = state && !state.success ? state.values : undefined;
   const hasFieldError = (field: string): boolean =>
     !!(state && !state.success && state.fieldErrors?.[field]?.length);
 
@@ -110,9 +118,6 @@ export default function UserForm({ editUser, onClose }: Props) {
           field.value = value;
         }
       }
-      // Het veld terugzetten via de DOM vuurt geen onChange, dus de samenvatting
-      // zou anders bij de vorige rol blijven staan.
-      if (state.values.role !== undefined) setGekozenRol(state.values.role);
     }
   }, [state]);
 
@@ -161,7 +166,7 @@ export default function UserForm({ editUser, onClose }: Props) {
               id="user-name"
               name="name"
               type="text"
-              defaultValue={editUser?.name ?? ""}
+              defaultValue={submitted?.name ?? editUser?.name ?? ""}
               aria-invalid={hasFieldError("name") || undefined}
               className={inputClassName("name")}
             />
@@ -178,7 +183,7 @@ export default function UserForm({ editUser, onClose }: Props) {
               id="user-email"
               name="email"
               type="email"
-              defaultValue={editUser?.email ?? ""}
+              defaultValue={submitted?.email ?? editUser?.email ?? ""}
               aria-invalid={hasFieldError("email") || undefined}
               className={inputClassName("email")}
             />
@@ -196,7 +201,7 @@ export default function UserForm({ editUser, onClose }: Props) {
             <select
               id="user-role"
               name="role"
-              defaultValue={editUser?.role ?? ""}
+              defaultValue={submitted?.role ?? editUser?.role ?? ""}
               onChange={(event) => setGekozenRol(event.target.value)}
               aria-invalid={hasFieldError("role") || undefined}
               className={inputClassName("role")}

@@ -60,7 +60,7 @@ vi.mock("@/lib/db/schema", () => ({
 vi.mock("drizzle-orm", () => ({
   eq: vi.fn((...args: unknown[]) => args),
   sql: (() => {
-    const fn = (strings: TemplateStringsArray, ..._values: unknown[]) => strings.join("?");
+    const fn = (strings: TemplateStringsArray) => strings.join("?");
     fn.raw = vi.fn();
     return fn;
   })(),

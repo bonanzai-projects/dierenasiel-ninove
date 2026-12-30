@@ -24,7 +24,7 @@ const STATUS_LABELS: Record<string, string> = {
   adopted: "Geadopteerd",
 };
 
-export default function AdoptionCandidateView({ candidate, animalName, kennismakingenSlot, hasContract }: Props) {
+export default function AdoptionCandidateView({ candidate, animalName, kennismakingenSlot }: Props) {
   const router = useRouter();
   const [deleteState, deleteAction, deletePending] = useActionState(deleteAdoptionCandidate, null);
   const [statusState, statusAction, statusPending] = useActionState(updateStatusAdoptionCandidate, null);
