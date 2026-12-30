@@ -3,8 +3,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const {
   mockReturning, mockInsert,
   mockDeleteWhere, mockDelete,
-  mockSelectLimit, mockSelectWhere, mockSelectFrom,
-  mockUpdateWhere, mockUpdateSet, mockUpdate,
+  mockSelectLimit, mockSelectFrom,
+  mockUpdateSet, mockUpdate,
   mockRequirePermission, mockLogAudit, mockRevalidatePath, mockGetSession,
   mockGetAnimalById,
 } = vi.hoisted(() => {

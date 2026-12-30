@@ -9,26 +9,35 @@ type Tab = "wandelaar" | "beheerder";
 
 interface LoginFormProps {
   onGuestLogin: () => void;
-  onCredentialLogin: (email: string, password: string, mode: LoginMode) => void;
+  onCredentialLogin: (email: string, password: string, mode: LoginMode, code?: string, setup?: boolean) => void;
+  needsCode?: boolean;
+  setupKey?: string;
   isLoading: boolean;
   error?: string;
 }
 
 export default function LoginForm({
   onGuestLogin,
+  setupKey, needsCode,
   onCredentialLogin,
   isLoading,
   error,
 }: LoginFormProps) {
   const [tab, setTab] = useState<Tab>("wandelaar");
   const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [setup, setSetup] = useState(false);
   const [password, setPassword] = useState("");
   const [showRegister, setShowRegister] = useState(false);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!email.trim() || !password.trim()) return;
-    onCredentialLogin(email, password, tab);
+    if (needsCode || (tab === "beheerder" && setup)) {
+      onCredentialLogin(email, password, tab, code, setup);
+    } else {
+      onCredentialLogin(email, password, tab);
+    }
   }
 
   const inputClass =
@@ -106,6 +115,26 @@ export default function LoginForm({
             />
           </div>
 
+          {needsCode ? (
+            <div className="space-y-2 text-sm text-white">
+              {setupKey && (
+                <div>
+                  <p>Voeg in je authenticator een tijdgebonden account toe met deze privésleutel. Bevestig binnen vijf minuten. Deel de sleutel met niemand.</p>
+                  <code className="block break-all select-all rounded bg-black/30 p-2 my-2">{setupKey}</code>
+                </div>
+              )}
+              <label htmlFor="authenticator">Authenticatorcode</label>
+              <input id="authenticator" type="text" inputMode="numeric" autoComplete="one-time-code"
+                pattern="[0-9]{6}" maxLength={6} required value={code}
+                onChange={(event) => setCode(event.target.value)} className={inputClass} />
+              <button type="button" className="underline" onClick={() => window.location.reload()}>Opnieuw beginnen</button>
+            </div>
+          ) : tab === "beheerder" && (
+            <label className="flex items-center gap-2 text-sm text-white">
+              <input type="checkbox" checked={setup} onChange={(event) => setSetup(event.target.checked)} />
+              Authenticator instellen bij deze aanmelding
+            </label>
+          )}
           {/* Login button */}
           <div className="pt-2">
             <button

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const {
   mockReturning, mockInsert,
-  mockSelectLimit, mockSelectWhere, mockSelectFrom,
+  mockSelectLimit, mockSelectFrom,
   mockRequirePermission, mockLogAudit, mockRevalidatePath,
 } = vi.hoisted(() => {
   const mockReturning = vi.fn();
@@ -236,7 +236,8 @@ describe("upsertFeedingPlan", () => {
   });
 
   it("handles plan without notes", async () => {
-    const { notes: _, ...withoutNotes } = validFormData;
+    const withoutNotes = { ...validFormData };
+    Reflect.deleteProperty(withoutNotes, "notes");
     const result = await upsertFeedingPlan(null, makeFormData(withoutNotes));
 
     expect(result.success).toBe(true);

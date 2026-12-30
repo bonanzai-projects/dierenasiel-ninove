@@ -88,7 +88,7 @@ export type ParsedAmount =
  */
 export function parseAmount(raw: string): ParsedAmount {
   const schoon = (raw ?? "")
-    .replace(/[€\s ]/g, "")
+    .replace(/[€\s\u00a0]/g, "")
     .trim();
 
   if (schoon === "") return { ok: true, value: null };

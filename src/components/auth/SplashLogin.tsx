@@ -14,6 +14,8 @@ export default function SplashLogin() {
   const [phase, setPhase] = useState<"splash" | "login">("splash");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string>();
+  const [needsCode, setNeedsCode] = useState(false);
+  const [setupKey, setSetupKey] = useState<{ key: string; challenge: string }>();
   const router = useRouter();
 
   useEffect(() => {
@@ -37,12 +39,23 @@ export default function SplashLogin() {
   async function handleCredentialLogin(
     email: string,
     password: string,
-    mode: LoginMode
+    mode: LoginMode,
+    code?: string,
+    setup?: boolean,
   ) {
     setIsLoading(true);
     setError(undefined);
     try {
-      const result = await loginWithCredentials(email, password);
+      const result = await loginWithCredentials(email, password, {
+        code, setup, challenge: setupKey?.challenge,
+      });
+      if (result.setup) {
+        setSetupKey(result.setup);
+        setNeedsCode(true);
+        setIsLoading(false);
+        return;
+      }
+      if (result.needsCode) setNeedsCode(true);
 
       if (result.error) {
         setError(result.error);
@@ -137,6 +150,8 @@ export default function SplashLogin() {
           }`}
         >
           <LoginForm
+            needsCode={needsCode}
+            setupKey={setupKey?.key}
             onGuestLogin={handleGuestLogin}
             onCredentialLogin={handleCredentialLogin}
             isLoading={isLoading}

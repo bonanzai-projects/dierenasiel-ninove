@@ -31,6 +31,7 @@ const REFRESH_THRESHOLD = IS_PRODUCTION
 
 export interface SessionPayload {
   userId: number;
+  factorId?: string;
   email: string;
   role: string;
   name: string;
@@ -63,12 +64,14 @@ export async function getSession(): Promise<SessionPayload | null> {
   if (!verified || !Number.isSafeInteger(verified.userId)) return null;
   const { db } = await import("@/lib/db");
   const { users } = await import("@/lib/db/schema");
-  const { eq } = await import("drizzle-orm");
+  const { eq, sql } = await import("drizzle-orm");
   const [user] = await db.select({
+    factorId: sql<string | null>`(select factor_id from staff_login_security where user_id = ${users.id})`,
     userId: users.id, email: users.email, role: users.role, name: users.name, isActive: users.isActive,
   }).from(users).where(eq(users.id, verified.userId)).limit(1);
   if (!user?.isActive || user.email !== verified.email || user.role !== verified.role) return null;
-  return { userId: user.userId, email: user.email, role: user.role, name: user.name };
+  if ((user.factorId ?? null) !== (verified.factorId ?? null)) return null;
+  return { ...(user.factorId ? { factorId: user.factorId } : {}), userId: user.userId, email: user.email, role: user.role, name: user.name };
 }
 
 export async function setSessionCookie(token: string) {
@@ -96,6 +99,7 @@ export async function refreshSession(): Promise<SessionPayload | null> {
     const now = Math.floor(Date.now() / 1000);
     if (payload.exp && payload.exp - now < REFRESH_THRESHOLD) {
       const newToken = await createSession({
+        ...(session.factorId ? { factorId: session.factorId } : {}),
         userId: session.userId,
         email: session.email,
         role: session.role,

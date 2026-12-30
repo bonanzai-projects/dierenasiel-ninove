@@ -3,9 +3,9 @@ import fixtureRaw from "@/lib/animalshelter/__fixtures__/animals.json";
 
 const {
   state,
-  mockSelect, mockUpdate, mockUpdateSet, mockUpdateWhere,
-  mockInsert, mockInsertValues, mockOnConflict, mockInsertReturning,
-  mockDelete, mockDeleteWhere,
+  mockSelect, mockUpdate, mockUpdateSet,
+  mockInsert, mockInsertValues, mockInsertReturning,
+  mockDelete,
   mockGetSession, mockRequirePermission, mockLogAudit, mockRevalidate, mockFetchAll,
 } = vi.hoisted(() => {
   const state: { animals: unknown[]; links: unknown[]; decisions: unknown[] } = {

@@ -27,7 +27,8 @@ describe("neglectReportSchema", () => {
   });
 
   it("rejects when healthStatusOnArrival is missing", () => {
-    const { healthStatusOnArrival: _, ...without } = validReport;
+    const without = { ...validReport };
+    Reflect.deleteProperty(without, "healthStatusOnArrival");
     const result = neglectReportSchema.safeParse(without);
     expect(result.success).toBe(false);
     if (!result.success) {
@@ -46,7 +47,8 @@ describe("neglectReportSchema", () => {
   });
 
   it("rejects when neglectFindings is missing", () => {
-    const { neglectFindings: _, ...without } = validReport;
+    const without = { ...validReport };
+    Reflect.deleteProperty(without, "neglectFindings");
     const result = neglectReportSchema.safeParse(without);
     expect(result.success).toBe(false);
     if (!result.success) {
@@ -65,7 +67,8 @@ describe("neglectReportSchema", () => {
   });
 
   it("rejects when animalId is missing", () => {
-    const { animalId: _, ...without } = validReport;
+    const without = { ...validReport };
+    Reflect.deleteProperty(without, "animalId");
     const result = neglectReportSchema.safeParse(without);
     expect(result.success).toBe(false);
     if (!result.success) {

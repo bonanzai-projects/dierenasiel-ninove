@@ -149,7 +149,8 @@ describe("animalIntakeSchema", () => {
   });
 
   it("rejects when intakeDate is missing", () => {
-    const { intakeDate: _, ...withoutDate } = validIntake;
+    const withoutDate = { ...validIntake };
+    Reflect.deleteProperty(withoutDate, "intakeDate");
     const result = animalIntakeSchema.safeParse(withoutDate);
     expect(result.success).toBe(false);
     if (!result.success) {

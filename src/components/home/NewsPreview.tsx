@@ -24,7 +24,7 @@ export default async function NewsPreview() {
         </AnimateOnScroll>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
-          {articles.map((article, idx) => (
+          {articles.map((article) => (
             <AnimateOnScroll key={article.id}>
               <Link
                 href={`/nieuws/${article.slug}`}

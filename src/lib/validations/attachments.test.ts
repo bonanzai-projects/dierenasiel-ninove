@@ -25,7 +25,8 @@ describe("uploadAttachmentSchema", () => {
   });
 
   it("rejects when animalId is missing", () => {
-    const { animalId: _, ...without } = validUpload;
+    const without = { ...validUpload };
+    Reflect.deleteProperty(without, "animalId");
     const result = uploadAttachmentSchema.safeParse(without);
     expect(result.success).toBe(false);
   });
@@ -44,7 +45,8 @@ describe("uploadAttachmentSchema", () => {
   });
 
   it("rejects when fileName is missing", () => {
-    const { fileName: _, ...without } = validUpload;
+    const without = { ...validUpload };
+    Reflect.deleteProperty(without, "fileName");
     const result = uploadAttachmentSchema.safeParse(without);
     expect(result.success).toBe(false);
   });

@@ -8,7 +8,6 @@ const {
   mockUpdateWhere,
   mockUpdateSet,
   mockUpdate,
-  mockDeleteWhere,
   mockDelete,
   mockLogAudit,
   mockGetById,

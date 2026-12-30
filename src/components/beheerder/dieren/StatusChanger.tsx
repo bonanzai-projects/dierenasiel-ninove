@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { changeStatus } from "@/lib/actions/animals-status";
-import { ANIMAL_STATUSES, MANUAL_STATUSES, type AnimalStatus } from "@/lib/validations/animals-status";
+import { MANUAL_STATUSES, type AnimalStatus } from "@/lib/validations/animals-status";
 
 const STATUS_LABELS: Record<AnimalStatus, string> = {
   beschikbaar: "Beschikbaar",

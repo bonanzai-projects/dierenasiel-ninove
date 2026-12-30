@@ -5,7 +5,6 @@ const {
   mockGetExpiredWalkers,
   mockGetFlaggedCandidates,
   mockGetFlaggedWalkers,
-  mockUpdateWhere,
   mockUpdateSet,
   mockUpdate,
 } = vi.hoisted(() => {

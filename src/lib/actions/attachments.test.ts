@@ -6,16 +6,12 @@ const {
   mockRevalidatePath,
   mockDel,
   mockSelectLimit,
-  mockSelectWhere,
   mockSelectFrom,
   mockDeleteWhere,
   mockDelete,
   mockUpdateReturning,
-  mockUpdateWhere,
   mockUpdateSet,
   mockUpdate,
-  mockInsertValues,
-  mockInsertReturning,
   mockInsert,
 } = vi.hoisted(() => {
   const mockRequirePermission = vi.fn();

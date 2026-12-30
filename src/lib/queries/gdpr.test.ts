@@ -4,7 +4,6 @@ const {
   mockSelectLimit,
   mockSelectWhere,
   mockSelectFrom,
-  mockSelectOrderBy,
 } = vi.hoisted(() => {
   const mockSelectLimit = vi.fn();
   const mockSelectOrderBy = vi.fn().mockReturnValue({ limit: mockSelectLimit });

@@ -4,7 +4,6 @@ const {
   mockGetSession,
   mockHasPermission,
   mockPut,
-  mockInsertValues,
   mockInsertReturning,
   mockInsert,
   mockLogAudit,

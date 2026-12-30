@@ -11,6 +11,13 @@ vi.mock("next/headers", () => ({
   cookies: vi.fn(() => Promise.resolve(mockCookieStore)),
 }));
 
+const attempt = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/auth/shared-limit", () => ({
+  recordAttempt: attempt,
+  consumeStep: vi.fn(),
+  enroll: vi.fn(),
+}));
+
 // Mock database
 const mockSelect = vi.fn();
 const mockFrom = vi.fn();
@@ -53,12 +60,31 @@ const mockUser = {
 };
 
 beforeEach(() => {
+    attempt.mockResolvedValue({ attempts: 1, factor_id: null, sealed: null });
   vi.clearAllMocks();
   mockLimit.mockResolvedValue([mockUser]);
   mockVerifyPassword.mockResolvedValue(true);
 });
 
 describe("loginWithCredentials", () => {
+  it("weigert een poging boven de gedeelde limiet vóór de wachtwoordcontrole", async () => {
+    mockLimit.mockResolvedValueOnce([mockUser]);
+    attempt.mockResolvedValueOnce({ attempts: 13 });
+    const result = await loginWithCredentials("limit@example.org", "mock-valid-pass");
+    expect(result.error).toContain("enkele minuten");
+    expect(mockVerifyPassword).not.toHaveBeenCalled();
+    expect(mockCookieStore.set).not.toHaveBeenCalled();
+  });
+
+  it("verstrekt zonder tweede factor geen sessie aan een ingeschreven gebruiker", async () => {
+    mockLimit.mockResolvedValueOnce([mockUser]);
+    mockVerifyPassword.mockResolvedValueOnce(true);
+    attempt.mockResolvedValueOnce({ attempts: 1, factor_id: "device", sealed: "ciphertext" });
+    const result = await loginWithCredentials("factor@example.org", "mock-valid-pass");
+    expect(result.needsCode).toBe(true);
+    expect(mockCookieStore.set).not.toHaveBeenCalled();
+  });
+
   it("returns error for invalid email format without querying DB", async () => {
     const result = await loginWithCredentials("not-an-email", "admin-only");
     expect(result).toHaveProperty("error");

@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
-import { animals, behaviorRecords, vaccinations, dewormings, vetVisits, medications, vetInspectionReports, adoptionContracts, adoptionCandidates, kennels, walks, walkers, animalWorkflowHistory, users } from "@/lib/db/schema";
+import { animals, behaviorRecords, vaccinations, dewormings, vetVisits, medications, vetInspectionReports, adoptionContracts, adoptionCandidates, kennels, walks, walkers, users } from "@/lib/db/schema";
 import { eq, and, asc, desc, gte, lte, isNotNull, inArray, count, sql } from "drizzle-orm";
-import type { Animal, BehaviorRecord, BehaviorRecordWithRecorder, VetInspectionReport } from "@/types";
+import type { Animal, BehaviorRecordWithRecorder, VetInspectionReport } from "@/types";
 import { latestByAnimalId, latestByAnimalIdForCategory } from "@/lib/reports/animal-report-format";
 import { withCurrentAvailability } from "@/lib/animals/availability";
 import { notAdopted } from "./adoptable";
