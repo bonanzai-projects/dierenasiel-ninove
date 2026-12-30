@@ -121,3 +121,28 @@ describe("buildEmailDocument", () => {
     expect(doc).toMatch(/geen leesbare inhoud/i);
   });
 });
+
+describe("Veilige mailopmaak", () => {
+  it("behoudt opmaak, maar verwijdert actieve inhoud en externe stijlbronnen", () => {
+    const out = sanitizeEmailHtml(
+      '<style>p{color:red}</style><form>formulier</form><p style="font-weight:bold;background-image:url(logo.png)">Bericht</p>',
+    );
+    expect(out).toContain("font-weight:bold");
+    expect(out).toContain("Bericht");
+    expect(out).not.toMatch(/<style|formulier|background-image|logo\.png/i);
+  });
+
+  it("beperkt inline afbeeldingen tot herkende beeldformaten", () => {
+    const doc = buildEmailDocument({
+      html: '<img src="cid:logo"><img src="cid:ongeldig"><img src="cid:leeg">',
+      attachments: [
+        { contentId: "logo", mimeType: "image/png", contentBase64: "AAAA" },
+        { contentId: "ongeldig", mimeType: "text/html", contentBase64: "AAAA" },
+        { contentId: "leeg", mimeType: "image/jpeg", contentBase64: "geen base64" },
+      ],
+    });
+    expect(doc).toContain("data:image/png;base64,AAAA");
+    expect(doc).not.toContain("data:text/html");
+    expect(doc).not.toContain("geen base64");
+  });
+});

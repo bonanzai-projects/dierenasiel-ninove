@@ -1,3 +1,4 @@
+import { escapeIlike } from "./escape-ilike";
 import { db } from "@/lib/db";
 import { animals, kennels } from "@/lib/db/schema";
 import { eq, and, ne, desc, asc, or, ilike, sql, isNotNull, getTableColumns } from "drizzle-orm";
@@ -109,7 +110,7 @@ export async function getAnimalsForAdmin(
   if (status) conditions.push(eq(animals.status, status));
   if (intakeReason) conditions.push(eq(animals.intakeReason, intakeReason));
   if (search) {
-    const escaped = search.replace(/[%_]/g, "\\$&");
+    const escaped = escapeIlike(search);
     conditions.push(
       or(
         ilike(animals.name, `%${escaped}%`),

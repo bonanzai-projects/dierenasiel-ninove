@@ -1,3 +1,4 @@
+import { Parser } from "htmlparser2";
 import type { AnimalShelterAnimal, AnimalShelterCategory } from "./types";
 
 /**
@@ -168,17 +169,28 @@ function formatText(value: FieldValue): string {
  */
 function formatRichText(value: FieldValue): string {
   if (typeof value !== "string" || !value.trim()) return LEEG;
-  return value
-    // Eerst de regeleindes gelijktrekken: anders levert een `</p>` gevolgd door
-    // een echte CRLF twee regeleindes op in plaats van één.
+  const parts: string[] = [];
+  let hidden = 0;
+  const nonText = new Set(["script", "style", "template", "noscript"]);
+  const lineEnd = new Set(["p", "div", "li", "h1", "h2", "h3", "h4", "h5", "h6"]);
+  // Alleen voor tekstweergave. De parser decodeert entiteiten één keer.
+  const parser = new Parser({
+    onopentag(name) {
+      if (nonText.has(name)) hidden++;
+      if (!hidden && name === "br") parts.push("\n");
+    },
+    ontext(text) {
+      if (!hidden) parts.push(text);
+    },
+    onclosetag(name) {
+      if (nonText.has(name)) hidden--;
+      if (!hidden && lineEnd.has(name)) parts.push("\n");
+    },
+  });
+  parser.end(value);
+  return parts.join("")
     .replace(/\r\n/g, "\n")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/(p|div|li|h[1-6])>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
+    .replace(/\u00a0/g, " ")
     .replace(/[ \t]+/g, " ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();

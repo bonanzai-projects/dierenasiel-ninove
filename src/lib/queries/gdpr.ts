@@ -1,13 +1,9 @@
+import { escapeIlike } from "./escape-ilike";
 import { db } from "@/lib/db";
 import { adoptionCandidates, walkers, kennismakingen, adoptionContracts, postAdoptionFollowups, walks, animals } from "@/lib/db/schema";
 import { eq, or, ilike, and, isNull, isNotNull, lt } from "drizzle-orm";
 
 const SEARCH_LIMIT = 50;
-
-/** Escape ILIKE wildcards so user input is treated as literal text. */
-function escapeIlike(input: string): string {
-  return input.replace(/%/g, "\\%").replace(/_/g, "\\_");
-}
 
 /**
  * Search adoption candidates by name or email for GDPR operations.
