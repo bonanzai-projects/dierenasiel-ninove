@@ -92,7 +92,8 @@ describe("walkerRegistrationSchema", () => {
   });
 
   it("defaults childrenWalkAlong to false when not provided", () => {
-    const { childrenWalkAlong: _, ...dataWithout } = validData;
+    const dataWithout = { ...validData };
+    Reflect.deleteProperty(dataWithout, "childrenWalkAlong");
     const result = walkerRegistrationSchema.safeParse(dataWithout);
     expect(result.success).toBe(true);
     if (result.success) {

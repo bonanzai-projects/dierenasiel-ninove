@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const {
-  mockSelect, mockSelectFrom, mockSelectLimit,
-  mockInsert, mockInsertValues, mockInsertReturning,
-  mockDelete, mockDeleteWhere, mockExecute,
+  mockSelect,
+  mockInsert, mockInsertValues,
+  mockDelete, mockExecute,
   mockRequirePermission, mockGetSession, mockLogAudit, mockRevalidate,
   rijenPerTabel, bewaardeRij,
 } = vi.hoisted(() => {

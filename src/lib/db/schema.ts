@@ -1280,3 +1280,13 @@ export const ownerReturnForms = pgTable("owner_return_forms", {
 }, (table) => [
   index("idx_owner_return_forms_animal_id").on(table.animalId),
 ]);
+
+// Separate from user profiles so list views never select authenticator material.
+export const staffLoginSecurity = pgTable("staff_login_security", {
+  userId: integer("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  attempts: integer("attempts").notNull(),
+  until: timestamp("until", { withTimezone: true }).notNull(),
+  factorId: text("factor_id"),
+  sealed: text("sealed"),
+  lastStep: integer("last_step"),
+});

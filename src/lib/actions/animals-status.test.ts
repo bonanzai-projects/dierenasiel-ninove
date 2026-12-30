@@ -5,10 +5,8 @@ const {
   mockLogAudit,
   mockRevalidatePath,
   mockSelectLimit,
-  mockSelectWhere,
   mockSelectFrom,
   mockUpdateReturning,
-  mockUpdateWhere,
   mockUpdateSet,
   mockUpdate,
 } = vi.hoisted(() => {

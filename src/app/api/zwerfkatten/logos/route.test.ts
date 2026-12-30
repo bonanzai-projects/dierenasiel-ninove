@@ -5,7 +5,6 @@ const {
   mockHasPermission,
   mockPut,
   mockInsertReturning,
-  mockInsertValues,
   mockInsert,
   mockUpdateWhere,
   mockUpdateSet,

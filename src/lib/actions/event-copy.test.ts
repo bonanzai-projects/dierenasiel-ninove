@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const {
   mockInsertReturning, mockInsertValues, mockInsert,
-  mockSelectLimit, mockSelectWhere, mockSelectFrom, mockSelect,
+  mockSelectLimit, mockSelectWhere, mockSelect,
   mockRequirePermission, mockEventAccess, mockGetSession, mockLogAudit, mockRevalidate,
 } = vi.hoisted(() => {
   const mockInsertReturning = vi.fn();

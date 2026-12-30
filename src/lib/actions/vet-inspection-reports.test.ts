@@ -4,7 +4,7 @@ const {
   mockReturning, mockInsert,
   mockUpdateSet, mockUpdate,
   mockDeleteWhere, mockDelete,
-  mockSelectLimit, mockSelectWhere, mockSelectFrom,
+  mockSelectLimit, mockSelectFrom,
   mockRequirePermission, mockLogAudit, mockRevalidatePath, mockGetSession,
   mockValues, mockGetVeterinarianById,
 } = vi.hoisted(() => {

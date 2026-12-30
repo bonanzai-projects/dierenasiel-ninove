@@ -23,7 +23,8 @@ describe("vaccinationSchema", () => {
   });
 
   it("rejects when animalId is missing", () => {
-    const { animalId: _, ...without } = validVaccination;
+    const without = { ...validVaccination };
+    Reflect.deleteProperty(without, "animalId");
     const result = vaccinationSchema.safeParse(without);
     expect(result.success).toBe(false);
     if (!result.success) {

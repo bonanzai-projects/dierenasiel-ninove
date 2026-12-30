@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-// Local backstop per process. Configure a shared edge limit for distributed traffic.
+// Local backstop per process. The database also limits existing accounts across instances.
 const attempts = new Map<string, { count: number; until: number }>();
 export function limitLogin(email: string, now = Date.now()) {
   const key = createHash("sha256").update(email.trim().toLowerCase()).digest("hex");

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const {
   mockSelectWhere, mockSelectFrom, mockSelect,
-  mockSelectOrderBy, mockSelectOffset, mockSelectLimit,
+  mockSelectOrderBy, mockSelectLimit,
   mockSelectDistinctFrom, mockSelectDistinct,
 } = vi.hoisted(() => {
   const mockSelectOffset = vi.fn();

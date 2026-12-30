@@ -22,7 +22,8 @@ describe("dewormingSchema", () => {
   });
 
   it("rejects when animalId is missing", () => {
-    const { animalId: _, ...without } = validDeworming;
+    const without = { ...validDeworming };
+    Reflect.deleteProperty(without, "animalId");
     const result = dewormingSchema.safeParse(without);
     expect(result.success).toBe(false);
     if (!result.success) {

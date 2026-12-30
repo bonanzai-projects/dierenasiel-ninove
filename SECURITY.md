@@ -27,3 +27,27 @@ counts, relationships, grants, recent revisions and representative reads. Record
 retention, restore timestamp, elapsed recovery time and results. Dispose of the test copy.
 For suspected exposure, preserve restricted audit evidence, contain affected access,
 rotate compromised credentials and verify the replacement before ending the incident.
+
+## Authenticatie voor medewerkers
+
+Gebruik voor elke omgeving een eigen lege database en een eigen afgeschermde
+NINOVE_MFA_KEY met 32 willekeurige bytes als 64 hexadecimale tekens. Voer
+src/lib/db/migrations/staff-login-security.sql vóór de eerste uitrol uit.
+De tabel bevat per bekend account een gedeelde teller en na inschrijving
+uitsluitend versleuteld sleutelmateriaal, een factor-ID en de laatst gebruikte
+tijdstap. Wijzig de encryptiesleutel alleen via een geplande herinschrijving
+of herencryptie.
+
+1. Kies op het eigen toestel Beheerder en vink Authenticator instellen aan.
+2. Meld je met je huidige wachtwoord aan en voer de privésleutel rechtstreeks
+   in een authenticator in als tijdgebonden code. Deel de sleutel met niemand.
+3. Bevestig binnen vijf minuten met de zescijferige code. Controleer daarna
+   in een privévenster dat alleen een nieuw gegenereerde code toegang geeft.
+   Eerder geopende sessies verliezen hun geldigheid na inschrijving.
+
+De inschrijving is vrijwillig zolang niet vastligt welke medewerkers verplicht
+moeten deelnemen. Na inschrijving kan een wachtwoord alleen geen toegang geven.
+Bij verlies van het toestel controleert een bevoegde medewerker de identiteit
+onafhankelijk. Trek de betrokken sessies in, bevestig de herinschrijving en
+registreer de handeling buiten de openbare repository. Neem nooit codes,
+aanmeldgegevens of persoonsgegevens op in een issue of testlog.

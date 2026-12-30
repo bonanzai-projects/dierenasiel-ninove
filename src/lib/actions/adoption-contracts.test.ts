@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const {
   mockReturning, mockInsert,
-  mockSelectLimit, mockSelectWhere, mockSelectFrom,
+  mockSelectLimit, mockSelectFrom,
   mockUpdateSetWhere, mockUpdateSet, mockUpdate,
   mockRequirePermission, mockLogAudit, mockRevalidatePath, mockGetSession,
   mockGetAnimalById, mockGetVaccinationsByAnimalId,

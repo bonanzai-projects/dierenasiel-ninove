@@ -5,8 +5,6 @@ const {
   mockHasPermission,
   mockDel,
   mockSelectLimit,
-  mockSelectWhere,
-  mockSelectFrom,
   mockSelect,
   mockDeleteWhere,
   mockDelete,

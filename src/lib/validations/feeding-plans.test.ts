@@ -41,7 +41,8 @@ describe("feedingPlanSchema", () => {
   });
 
   it("rejects when animalId is missing", () => {
-    const { animalId: _, ...without } = validPlan;
+    const without = { ...validPlan };
+    Reflect.deleteProperty(without, "animalId");
     const result = feedingPlanSchema.safeParse(without);
     expect(result.success).toBe(false);
     if (!result.success) {
@@ -51,7 +52,8 @@ describe("feedingPlanSchema", () => {
   });
 
   it("rejects when dieetType is missing", () => {
-    const { dieetType: _, ...q } = validQuestionnaire;
+    const q = { ...validQuestionnaire };
+    Reflect.deleteProperty(q, "dieetType");
     const result = feedingPlanSchema.safeParse({ ...validPlan, questionnaire: q });
     expect(result.success).toBe(false);
     if (!result.success) {
@@ -69,7 +71,8 @@ describe("feedingPlanSchema", () => {
   });
 
   it("rejects when hoeveelheid is missing", () => {
-    const { hoeveelheid: _, ...q } = validQuestionnaire;
+    const q = { ...validQuestionnaire };
+    Reflect.deleteProperty(q, "hoeveelheid");
     const result = feedingPlanSchema.safeParse({ ...validPlan, questionnaire: q });
     expect(result.success).toBe(false);
   });
@@ -83,7 +86,8 @@ describe("feedingPlanSchema", () => {
   });
 
   it("rejects when frequentie is missing", () => {
-    const { frequentie: _, ...q } = validQuestionnaire;
+    const q = { ...validQuestionnaire };
+    Reflect.deleteProperty(q, "frequentie");
     const result = feedingPlanSchema.safeParse({ ...validPlan, questionnaire: q });
     expect(result.success).toBe(false);
   });

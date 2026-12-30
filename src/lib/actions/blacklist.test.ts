@@ -6,7 +6,6 @@ const {
   mockInsertReturning,
   mockInsert,
   mockUpdateSet,
-  mockUpdateWhere,
   mockUpdate,
   mockRevalidatePath,
 } = vi.hoisted(() => {

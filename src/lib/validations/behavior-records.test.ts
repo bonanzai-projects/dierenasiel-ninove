@@ -38,7 +38,8 @@ describe("behaviorRecordSchema", () => {
   });
 
   it("rejects when animalId is missing", () => {
-    const { animalId: _, ...without } = validRecord;
+    const without = { ...validRecord };
+    Reflect.deleteProperty(without, "animalId");
     const result = behaviorRecordSchema.safeParse(without);
     expect(result.success).toBe(false);
     if (!result.success) {
@@ -55,7 +56,8 @@ describe("behaviorRecordSchema", () => {
   });
 
   it("rejects when date is missing", () => {
-    const { date: _, ...without } = validRecord;
+    const without = { ...validRecord };
+    Reflect.deleteProperty(without, "date");
     const result = behaviorRecordSchema.safeParse(without);
     expect(result.success).toBe(false);
     if (!result.success) {
@@ -72,7 +74,8 @@ describe("behaviorRecordSchema", () => {
   });
 
   it("rejects when checklist is missing", () => {
-    const { checklist: _, ...without } = validRecord;
+    const without = { ...validRecord };
+    Reflect.deleteProperty(without, "checklist");
     const result = behaviorRecordSchema.safeParse(without);
     expect(result.success).toBe(false);
   });

@@ -4,8 +4,6 @@ const {
   mockFrom,
   mockWhere,
   mockOrderBy,
-  mockLimit,
-  mockOffset,
   mockInnerJoin,
   mockLeftJoin,
   mockGroupBy,
