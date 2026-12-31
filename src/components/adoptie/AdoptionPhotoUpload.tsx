@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useRef } from "react";
 import { upload } from "@vercel/blob/client";
 
@@ -95,7 +96,7 @@ export default function AdoptionPhotoUpload({ files, onChange }: Props) {
               {f.name.match(/\.(mp4|mov|webm)$/i) ? (
                 <video src={f.url} className="h-28 w-full object-cover" />
               ) : (
-                <img src={f.url} alt={f.name} className="h-28 w-full object-cover" />
+                <Image unoptimized width={160} height={112} src={f.url} alt={f.name} className="h-28 w-full object-cover" />
               )}
               <button
                 type="button"
