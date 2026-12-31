@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useActionState, useState, useCallback } from "react";
 import { submitWalkerRegistration } from "@/lib/actions/walkers";
 import type { ActionResult } from "@/types";
@@ -319,7 +320,7 @@ export default function WalkerRegistrationForm({ variant = "light" }: Props) {
         {uploading && <p className={`text-xs mt-1 ${dark ? "text-white/60" : "text-primary"}`}>Foto uploaden...</p>}
         {uploadError && <p className={errorClass}>{uploadError}</p>}
         {photoPreview && (
-          <img src={photoPreview} alt="Preview" className={`mt-2 w-24 h-24 object-cover rounded-lg border-2 ${dark ? "border-white/20" : "border-gray-200"}`} />
+          <Image unoptimized width={96} height={96} src={photoPreview} alt="Preview" className={`mt-2 w-24 h-24 object-cover rounded-lg border-2 ${dark ? "border-white/20" : "border-gray-200"}`} />
         )}
       </div>
 

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Walker } from "@/types";
 import { regulationsStatusLabel } from "@/lib/walkers/regulations";
 
@@ -30,7 +31,7 @@ export default function WalkerDetailView({ walker }: Props) {
       <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
         <div className="flex items-start gap-5">
           {walker.photoUrl ? (
-            <img
+            <Image unoptimized width={80} height={80}
               src={walker.photoUrl}
               alt={`${walker.firstName} ${walker.lastName}`}
               className="h-20 w-20 rounded-full object-cover ring-2 ring-gray-100"

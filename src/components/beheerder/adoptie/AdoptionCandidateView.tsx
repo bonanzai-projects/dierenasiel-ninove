@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -285,7 +286,7 @@ function QuestionnaireDisplay({ data }: { data: Record<string, unknown> }) {
                 {url.match(/\.(mp4|mov|webm)/i) ? (
                   <video src={url} className="h-32 w-full object-cover" controls />
                 ) : (
-                  <img src={url} alt="Verblijfplaats" className="h-32 w-full object-cover" />
+                  <Image unoptimized width={192} height={128} src={url} alt="Verblijfplaats" className="h-32 w-full object-cover" />
                 )}
               </a>
             ))}
