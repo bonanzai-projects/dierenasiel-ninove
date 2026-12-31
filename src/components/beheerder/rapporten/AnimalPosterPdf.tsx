@@ -1,4 +1,4 @@
-import { Document, Page, Text, View, Image, StyleSheet } from "@react-pdf/renderer";
+import { Document, Page, Text, View, Image as PdfImage, StyleSheet } from "@react-pdf/renderer";
 import "@/lib/pdf/setup";
 import { genderLabel } from "@/lib/utils";
 import { animalTraitLines, type AnimalTraits } from "@/lib/animals/animal-traits";
@@ -81,8 +81,7 @@ export default function AnimalPosterPdf({ animal, traits, photos }: Props) {
               <View style={styles.photoGrid}>
                 {cells.map((src, i) => (
                   <View key={i} style={styles.photoCell}>
-                    {/* eslint-disable-next-line jsx-a11y/alt-text */}
-                    <Image src={src} style={styles.photo} />
+                    <PdfImage src={src} style={styles.photo} />
                   </View>
                 ))}
                 {Array.from({ length: emptyCells }, (_, i) => (

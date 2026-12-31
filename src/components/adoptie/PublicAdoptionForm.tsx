@@ -477,10 +477,7 @@ export default function PublicAdoptionForm({ species, adoptableAnimals = [] }: P
     });
   }, []);
 
-  const submitAction = async (
-    _prev: PublicAdoptionResult | null,
-    _formData: FormData,
-  ): Promise<PublicAdoptionResult> => {
+  const submitAction = async (): Promise<PublicAdoptionResult> => {
     const newErrors: Record<string, string> = {};
 
     // Validate base fields

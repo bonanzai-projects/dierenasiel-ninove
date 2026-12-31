@@ -39,7 +39,6 @@ export async function GET(
     day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
   });
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const element = createElement(BehaviorReportPdf, {
     animal: {
       id: animal.id,
@@ -54,7 +53,7 @@ export async function GET(
     caregivers,
     planned: plannedBehaviorDates(todos),
     generatedAt,
-  }) as any;
+  }) as Parameters<typeof renderToBuffer>[0];
   const buffer = await renderToBuffer(element);
 
   const safeName = animal.name.replace(/[^a-zA-Z0-9\-_\s]/g, "").replace(/\s+/g, "_");

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, startTransition } from "react";
+import { useActionState, useRef, useState, startTransition } from "react";
 import { createKennel } from "@/lib/actions/kennels";
 import { KENNEL_ZONES } from "@/lib/validations/kennels";
 
@@ -15,7 +15,6 @@ interface Props {
 }
 
 export default function KennelCreateForm({ defaultLayer = 1 }: Props = {}) {
-  const [state, action, isPending] = useActionState(createKennel, null);
   const [open, setOpen] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -30,12 +29,15 @@ export default function KennelCreateForm({ defaultLayer = 1 }: Props = {}) {
   const [posH, setPosH] = useState("");
   const [layer, setLayer] = useState(String(defaultLayer));
 
-  useEffect(() => {
+  const [previousLayer, setPreviousLayer] = useState(defaultLayer);
+  if (previousLayer !== defaultLayer) {
+    setPreviousLayer(defaultLayer);
     setLayer(String(defaultLayer));
-  }, [defaultLayer]);
+  }
 
-  useEffect(() => {
-    if (state?.success) {
+  const [state, action, isPending] = useActionState(async (previous: Parameters<typeof createKennel>[0], data: FormData) => {
+    const result = await createKennel(previous, data);
+    if (result?.success) {
       setCode("");
       setZone("");
       setCapacity("2");
@@ -46,7 +48,8 @@ export default function KennelCreateForm({ defaultLayer = 1 }: Props = {}) {
       setPosH("");
       setLayer(String(defaultLayer));
     }
-  }, [state, defaultLayer]);
+    return result;
+  }, null);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

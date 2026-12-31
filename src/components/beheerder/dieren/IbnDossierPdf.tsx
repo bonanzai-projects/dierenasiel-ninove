@@ -1,4 +1,4 @@
-import { Document, Page, Text, View, Image, StyleSheet, Svg, Path, Circle } from "@react-pdf/renderer";
+import { Document, Page, Text, View, Image as PdfImage, StyleSheet, Svg, Path, Circle } from "@react-pdf/renderer";
 
 import "@/lib/pdf/setup";
 import { CONTACT, HK_NUMBER, PDF_LETTERHEAD } from "@/lib/constants";
@@ -100,8 +100,7 @@ export default function IbnDossierPdf({ data: d, mainPhoto, evidencePhotos, omit
             <View style={s.animalFields}>
               <Rijen rijen={d.animal} />
             </View>
-            {/* eslint-disable-next-line jsx-a11y/alt-text -- @react-pdf kent geen alt */}
-            {mainPhoto && <Image src={mainPhoto} style={s.mainPhoto} />}
+            {mainPhoto && <PdfImage src={mainPhoto} style={s.mainPhoto} />}
           </View>
         </View>
 
@@ -178,8 +177,7 @@ export default function IbnDossierPdf({ data: d, mainPhoto, evidencePhotos, omit
             <View style={s.photoGrid}>
               {evidencePhotos.map((src, i) => (
                 <View key={i} style={s.photoBox} wrap={false}>
-                  {/* eslint-disable-next-line jsx-a11y/alt-text -- @react-pdf kent geen alt */}
-                  <Image src={src} style={s.photo} />
+                  <PdfImage src={src} style={s.photo} />
                 </View>
               ))}
             </View>

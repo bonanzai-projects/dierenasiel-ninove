@@ -18,8 +18,13 @@ interface Props {
   onAnonymised: () => void;
 }
 
-export default function GdprPersonDetail({ person, onClose, onAnonymised }: Props) {
+export default function GdprPersonDetail(props: Props) {
+  return <PersonDetail key={props.person.type + ":" + props.person.id} {...props} />;
+}
+
+function PersonDetail({ person, onClose, onAnonymised }: Props) {
   const [detail, setDetail] = useState<Record<string, unknown> | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
   const [isExporting, startExportTransition] = useTransition();
@@ -27,16 +32,22 @@ export default function GdprPersonDetail({ person, onClose, onAnonymised }: Prop
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   useEffect(() => {
-    setLoading(true);
+    let active = true;
     const loadDetail = async () => {
       const data =
         person.type === "candidate"
           ? await getCandidateDetailAction(person.id)
           : await getWalkerDetailAction(person.id);
+      if (!active) return;
       setDetail(data as Record<string, unknown> | null);
       setLoading(false);
     };
-    loadDetail();
+    loadDetail().catch(() => {
+      if (!active) return;
+      setLoadFailed(true);
+      setLoading(false);
+    });
+    return () => { active = false; };
   }, [person.type, person.id]);
 
   function handleAnonymize() {
@@ -127,7 +138,7 @@ export default function GdprPersonDetail({ person, onClose, onAnonymised }: Prop
       {loading ? (
         <p className="mt-4 text-sm text-gray-500">Laden...</p>
       ) : !detail ? (
-        <p className="mt-4 text-sm text-red-600">Persoon niet gevonden.</p>
+        <p className="mt-4 text-sm text-red-600">{loadFailed ? "Laden mislukt. Probeer het opnieuw." : "Persoon niet gevonden."}</p>
       ) : (
         <>
           <dl className="mt-4 divide-y divide-gray-100">

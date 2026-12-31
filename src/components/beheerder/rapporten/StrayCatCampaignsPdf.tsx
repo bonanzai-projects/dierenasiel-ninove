@@ -1,4 +1,4 @@
-import { Document, Page, Text, View, Image, StyleSheet } from "@react-pdf/renderer";
+import { Document, Page, Text, View, Image as PdfImage, StyleSheet } from "@react-pdf/renderer";
 import "@/lib/pdf/setup";
 import { PDF_LETTERHEAD } from "@/lib/constants";
 import type { StrayCatCampaign } from "@/types";
@@ -68,8 +68,7 @@ export default function StrayCatCampaignsPdf({
           </View>
           {logoUrl && (
             <View style={styles.headerRight}>
-              {/* eslint-disable-next-line jsx-a11y/alt-text */}
-              <Image src={logoUrl} style={styles.logo} />
+              <PdfImage src={logoUrl} style={styles.logo} />
             </View>
           )}
         </View>

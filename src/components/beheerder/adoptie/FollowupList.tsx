@@ -125,16 +125,17 @@ export default function FollowupList({ followups, contractId }: Props) {
   const [showForm, setShowForm] = useState(false);
   const [customDate, setCustomDate] = useState("");
   const [customNotes, setCustomNotes] = useState("");
-  const [createState, createAction, createPending] = useActionState(createCustomFollowup, null);
 
-  useEffect(() => {
-    if (createState?.success) {
+  const [createState, createAction, createPending] = useActionState(async (previous: Parameters<typeof createCustomFollowup>[0], data: FormData) => {
+    const result = await createCustomFollowup(previous, data);
+    if (result?.success) {
       setShowForm(false);
       setCustomDate("");
       setCustomNotes("");
       router.refresh();
     }
-  }, [createState, router]);
+    return result;
+  }, null);
 
   function handleCreate() {
     const fd = new FormData();

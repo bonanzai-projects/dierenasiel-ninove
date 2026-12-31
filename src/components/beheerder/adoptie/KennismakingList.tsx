@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useActionState, useEffect } from "react";
+import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { registerKennismakingOutcome } from "@/lib/actions/kennismakingen";
 import type { Kennismaking } from "@/types";
@@ -24,14 +24,15 @@ const OUTCOME_LABELS: Record<string, { label: string; className: string }> = {
 export default function KennismakingList({ kennismakingen }: Props) {
   const router = useRouter();
   const [activeId, setActiveId] = useState<number | null>(null);
-  const [outcomeState, outcomeAction, outcomePending] = useActionState(registerKennismakingOutcome, null);
 
-  useEffect(() => {
-    if (outcomeState?.success) {
+  const [outcomeState, outcomeAction, outcomePending] = useActionState(async (previous: Parameters<typeof registerKennismakingOutcome>[0], data: FormData) => {
+    const result = await registerKennismakingOutcome(previous, data);
+    if (result?.success) {
       setActiveId(null);
       router.refresh();
     }
-  }, [outcomeState, router]);
+    return result;
+  }, null);
 
   if (kennismakingen.length === 0) {
     return (

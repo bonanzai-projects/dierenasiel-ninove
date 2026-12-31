@@ -63,7 +63,7 @@ vi.mock("drizzle-orm", () => ({
   desc: vi.fn((col: unknown) => ({ type: "desc", col })),
   asc: vi.fn((col: unknown) => ({ type: "asc", col })),
   sql: (() => {
-    const fn = (strings: TemplateStringsArray, ..._values: unknown[]) => strings.join("?");
+    const fn = (strings: TemplateStringsArray) => strings.join("?");
     fn.raw = vi.fn();
     return fn;
   })(),

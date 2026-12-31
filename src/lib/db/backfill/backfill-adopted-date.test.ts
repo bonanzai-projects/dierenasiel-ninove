@@ -36,7 +36,7 @@ vi.mock("drizzle-orm", () => ({
   isNull: vi.fn((col: unknown) => ({ type: "isNull", col })),
   isNotNull: vi.fn((col: unknown) => ({ type: "isNotNull", col })),
   sql: Object.assign(
-    (strings: TemplateStringsArray, ..._values: unknown[]) => ({ type: "sql", raw: strings.join("?") }),
+    (strings: TemplateStringsArray) => ({ type: "sql", raw: strings.join("?") }),
     { raw: vi.fn() },
   ),
 }));

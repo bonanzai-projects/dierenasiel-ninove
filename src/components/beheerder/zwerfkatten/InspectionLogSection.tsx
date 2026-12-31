@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 import { addInspectionAction } from "@/lib/actions/stray-cat-campaigns";
 import type { InspectionWithCages } from "@/lib/queries/stray-cat-campaigns";
@@ -25,16 +25,17 @@ async function handleAdd(prev: ActionResult | null, formData: FormData) {
 }
 
 export default function InspectionLogSection({ campaignId, inspections, deployedCages }: Props) {
-  const [state, formAction, isPending] = useActionState(handleAdd, null);
   const [showForm, setShowForm] = useState(false);
   const router = useRouter();
 
-  useEffect(() => {
-    if (state?.success) {
+  const [state, formAction, isPending] = useActionState(async (previous: Parameters<typeof handleAdd>[0], data: FormData) => {
+    const result = await handleAdd(previous, data);
+    if (result?.success) {
       router.refresh();
       setShowForm(false);
     }
-  }, [state, router]);
+    return result;
+  }, null);
 
   return (
     <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">

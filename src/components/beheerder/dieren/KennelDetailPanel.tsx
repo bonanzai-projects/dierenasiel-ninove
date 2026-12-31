@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { assignKennel } from "@/lib/actions/kennels";
@@ -154,11 +154,7 @@ function AnimalRow({ animal, kennelCode }: { animal: Animal; kennelCode: string 
 function AnimalPreviewModal({ animal, onClose }: { animal: Animal; onClose: () => void }) {
   // Portal naar document.body zodat de modal niet vastzit in het sticky-
   // stacking-context van de rechterkolom en boven floor-plan elementen rendert.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-  if (!mounted) return null;
+  if (typeof document === "undefined") return null;
 
   const naam = kennelAnimalName(animal);
 

@@ -36,7 +36,6 @@ const {
 vi.mock("@/lib/db", () => {
   mockValues.mockReturnValue({ returning: mockReturning });
   mockInsert.mockReturnValue({ values: mockValues });
-  const mockUpdateReturning = vi.fn().mockReturnValue({ returning: mockReturning });
   const mockUpdateWhere = vi.fn().mockReturnValue({ returning: mockReturning });
   mockUpdateSet.mockReturnValue({ where: mockUpdateWhere });
   mockUpdate.mockReturnValue({ set: mockUpdateSet });

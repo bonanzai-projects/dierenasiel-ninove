@@ -135,16 +135,6 @@ export default function AttendanceWeek({
   volunteers,
   slots,
 }: Props) {
-  const [signUpState, signUpAction, signUpPending] = useActionState(signUpForDay, null);
-  const [removeState, removeAction] = useActionState(removeAttendance, null);
-  const [addState, addAction] = useActionState(addPersonToDay, null);
-  const [taskState, taskAction, taskPending] = useActionState(setAttendanceTask, null);
-  // Story 14.3 — plaatsjes.
-  const [createSlotState, createSlotAction, createSlotPending] = useActionState(createSlot, null);
-  const [deleteSlotState, deleteSlotAction] = useActionState(deleteSlot, null);
-  const [takeSlotState, takeSlotAction, takeSlotPending] = useActionState(takeSlot, null);
-  const [assignState, assignAction] = useActionState(assignToSlot, null);
-
   const [addingOn, setAddingOn] = useState<string | null>(null);
   // Story 14.7 — op welke dag het urenformulier openstaat.
   const [urenOp, setUrenOp] = useState<string | null>(null);
@@ -165,45 +155,40 @@ export default function AttendanceWeek({
   // "Bewaren" bij een taak niets te doen.
   const [laatste, setLaatste] = useState<ActionResult | null>(null);
 
-  // Geslaagd: formulier dicht. Mislukt: ingevulde waarden terug.
+  function report(action: typeof signUpForDay, onSuccess?: () => void) {
+    return async (previous: ActionResult | null, data: FormData) => {
+      const result = await action(previous, data);
+      setLaatste(result);
+      if (result.success) onSuccess?.();
+      return result;
+    };
+  }
+
+  const [signUpState, signUpAction, signUpPending] = useActionState(report(signUpForDay, () => setUrenOp(null)), null);
+  const [, removeAction] = useActionState(report(removeAttendance), null);
+  const [addState, addAction] = useActionState(report(addPersonToDay, () => setAddingOn(null)), null);
+  const [taskState, taskAction, taskPending] = useActionState(report(setAttendanceTask, () => setTaakBij(null)), null);
+  // Story 14.3 — plaatsjes.
+  const [createSlotState, createSlotAction, createSlotPending] = useActionState(report(createSlot, () => setPlaatsjeOp(null)), null);
+  const [, deleteSlotAction] = useActionState(report(deleteSlot), null);
+  const [, takeSlotAction, takeSlotPending] = useActionState(report(takeSlot), null);
+  const [assignState, assignAction] = useActionState(report(assignToSlot, () => setToewijzenBij(null)), null);
+
+  // Herstel de DOM-velden pas nadat React de formulieractie heeft afgerond.
   useEffect(() => {
-    if (!signUpState) return;
-    setLaatste(signUpState);
-    if (signUpState.success) setUrenOp(null);
-    else herstel(urenForm.current, signUpState.values);
+    if (signUpState && !signUpState.success) herstel(urenForm.current, signUpState.values);
   }, [signUpState]);
   useEffect(() => {
-    if (removeState) setLaatste(removeState);
-  }, [removeState]);
-  useEffect(() => {
-    if (!addState) return;
-    setLaatste(addState);
-    if (addState.success) setAddingOn(null);
-    else herstel(addForm.current, addState.values);
+    if (addState && !addState.success) herstel(addForm.current, addState.values);
   }, [addState]);
   useEffect(() => {
-    if (!taskState) return;
-    setLaatste(taskState);
-    if (taskState.success) setTaakBij(null);
-    else herstel(taakForm.current, taskState.values);
+    if (taskState && !taskState.success) herstel(taakForm.current, taskState.values);
   }, [taskState]);
   useEffect(() => {
-    if (!createSlotState) return;
-    setLaatste(createSlotState);
-    if (createSlotState.success) setPlaatsjeOp(null);
-    else herstel(plaatsjeForm.current, createSlotState.values);
+    if (createSlotState && !createSlotState.success) herstel(plaatsjeForm.current, createSlotState.values);
   }, [createSlotState]);
   useEffect(() => {
-    if (deleteSlotState) setLaatste(deleteSlotState);
-  }, [deleteSlotState]);
-  useEffect(() => {
-    if (takeSlotState) setLaatste(takeSlotState);
-  }, [takeSlotState]);
-  useEffect(() => {
-    if (!assignState) return;
-    setLaatste(assignState);
-    if (assignState.success) setToewijzenBij(null);
-    else herstel(toewijsForm.current, assignState.values);
+    if (assignState && !assignState.success) herstel(toewijsForm.current, assignState.values);
   }, [assignState]);
 
   const foutmelding = melding(laatste);
